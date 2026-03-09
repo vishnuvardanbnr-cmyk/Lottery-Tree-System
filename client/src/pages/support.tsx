@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { Pagination, paginateItems } from "@/components/pagination";
 import type { SupportTicket, SupportMessage } from "@shared/schema";
 import { HeadphonesIcon, Plus, MessageSquare, Loader2, Send, ArrowLeft, ChevronRight } from "lucide-react";
 
@@ -22,6 +23,7 @@ export default function SupportPage() {
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
   const [newMessage, setNewMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [ticketPage, setTicketPage] = useState(1);
 
   const { data: tickets = [], isLoading } = useQuery<SupportTicket[]>({ queryKey: ["/api/support"] });
   const { data: messages = [], refetch: refetchMessages } = useQuery<(SupportMessage & { user: any })[]>({
@@ -134,25 +136,32 @@ export default function SupportPage() {
               <p className="font-bold text-sm text-muted-foreground">No support tickets</p>
               <p className="text-xs text-muted-foreground/60 mt-1">Create a ticket if you need help</p>
             </div>
-          ) : (
-            <div className="space-y-2">
-              {tickets.map((ticket) => (
-                <button key={ticket.id} className="w-full bg-white rounded-2xl border border-border/60 shadow-sm hover:shadow-md transition-all duration-150 active:scale-[0.99] text-left" onClick={() => setSelectedTicket(ticket)} data-testid={`ticket-${ticket.id}`}>
-                  <div className="p-4 flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-muted/50 border border-border flex items-center justify-center shrink-0">
-                      <MessageSquare className="w-4 h-4 text-muted-foreground" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-[13px] text-foreground truncate">{ticket.subject}</p>
-                      <p className="text-[10px] text-muted-foreground font-medium mt-0.5">{new Date(ticket.updatedAt).toLocaleDateString()}</p>
-                    </div>
-                    <Badge variant="outline" className={`text-[9px] shrink-0 font-bold border ${statusStyles[ticket.status] || statusStyles.closed}`}>{ticket.status.replace("_", " ")}</Badge>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground/30 shrink-0" />
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
+          ) : (() => {
+            const { totalPages, totalItems, itemsPerPage, getPageItems } = paginateItems(tickets, 8);
+            const items = getPageItems(ticketPage);
+            return (
+              <>
+                <div className="space-y-2">
+                  {items.map((ticket) => (
+                    <button key={ticket.id} className="w-full bg-white rounded-2xl border border-border/60 shadow-sm hover:shadow-md transition-all duration-150 active:scale-[0.99] text-left" onClick={() => setSelectedTicket(ticket)} data-testid={`ticket-${ticket.id}`}>
+                      <div className="p-4 flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-muted/50 border border-border flex items-center justify-center shrink-0">
+                          <MessageSquare className="w-4 h-4 text-muted-foreground" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold text-[13px] text-foreground truncate">{ticket.subject}</p>
+                          <p className="text-[10px] text-muted-foreground font-medium mt-0.5">{new Date(ticket.updatedAt).toLocaleDateString()}</p>
+                        </div>
+                        <Badge variant="outline" className={`text-[9px] shrink-0 font-bold border ${statusStyles[ticket.status] || statusStyles.closed}`}>{ticket.status.replace("_", " ")}</Badge>
+                        <ChevronRight className="w-4 h-4 text-muted-foreground/30 shrink-0" />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+                <Pagination currentPage={ticketPage} totalPages={totalPages} onPageChange={setTicketPage} totalItems={totalItems} itemsPerPage={itemsPerPage} />
+              </>
+            );
+          })()}
         </div>
       )}
     </div>

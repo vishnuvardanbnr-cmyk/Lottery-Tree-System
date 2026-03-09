@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -6,10 +7,16 @@ import { Link } from "wouter";
 import type { Lottery } from "@shared/schema";
 import { Trophy, Ticket, Zap, CheckCircle, Sparkles } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Pagination, paginateItems } from "@/components/pagination";
+
+const ITEMS_PER_PAGE = 6;
 
 export default function LotteryPage() {
   const { data: allLotteries = [], isLoading } = useQuery<Lottery[]>({ queryKey: ["/api/lotteries"] });
   const { data: myTickets = [] } = useQuery<any[]>({ queryKey: ["/api/my-tickets"] });
+  const [activePage, setActivePage] = useState(1);
+  const [completedPage, setCompletedPage] = useState(1);
+  const [ticketsPage, setTicketsPage] = useState(1);
 
   const activeLotteries = allLotteries.filter((l) => l.status === "active");
   const completedLotteries = allLotteries.filter((l) => l.status === "completed");
@@ -102,46 +109,63 @@ export default function LotteryPage() {
         </TabsList>
 
         <TabsContent value="active" className="mt-4">
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-64 w-full rounded-2xl" />)}</div>
-          ) : activeLotteries.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-border/60 py-16 text-center shadow-sm"><Ticket className="w-10 h-10 mx-auto mb-3 text-muted-foreground/20" /><p className="font-bold text-muted-foreground text-sm">No active lotteries</p><p className="text-xs text-muted-foreground/60 mt-1">Check back later for new draws</p></div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{activeLotteries.map(renderLotteryCard)}</div>
-          )}
+          {(() => {
+            const { totalPages, totalItems, itemsPerPage, getPageItems } = paginateItems(activeLotteries, ITEMS_PER_PAGE);
+            const items = getPageItems(activePage);
+            if (isLoading) return <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-64 w-full rounded-2xl" />)}</div>;
+            if (activeLotteries.length === 0) return <div className="bg-white rounded-2xl border border-border/60 py-16 text-center shadow-sm"><Ticket className="w-10 h-10 mx-auto mb-3 text-muted-foreground/20" /><p className="font-bold text-muted-foreground text-sm">No active lotteries</p><p className="text-xs text-muted-foreground/60 mt-1">Check back later for new draws</p></div>;
+            return (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{items.map(renderLotteryCard)}</div>
+                <Pagination currentPage={activePage} totalPages={totalPages} onPageChange={setActivePage} totalItems={totalItems} itemsPerPage={itemsPerPage} />
+              </>
+            );
+          })()}
         </TabsContent>
 
         <TabsContent value="my-tickets" className="mt-4">
-          {myTickets.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-border/60 py-16 text-center shadow-sm"><Ticket className="w-10 h-10 mx-auto mb-3 text-muted-foreground/20" /><p className="font-bold text-muted-foreground text-sm">No tickets yet</p><p className="text-xs text-muted-foreground/60 mt-1">Purchase from active lotteries</p></div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {myTickets.map((ticket: any) => (
-                <div key={ticket.id} className="bg-white rounded-2xl border border-border/60 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="p-4 flex items-center gap-3">
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 font-mono font-black text-base border ${
-                      ticket.status === "winning" ? "bg-amber-50 text-amber-600 border-amber-200" : ticket.status === "losing" ? "bg-gray-50 text-gray-400 border-gray-200" : "bg-red-50 text-red-500 border-red-100"
-                    }`}>{ticket.ticketNumber}</div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-[13px] text-foreground truncate">{ticket.lottery?.title}</p>
-                      <p className="text-[10px] text-muted-foreground font-medium mt-0.5">{new Date(ticket.purchasedAt).toLocaleDateString()}</p>
+          {(() => {
+            const { totalPages, totalItems, itemsPerPage, getPageItems } = paginateItems(myTickets, 8);
+            const items = getPageItems(ticketsPage);
+            if (myTickets.length === 0) return <div className="bg-white rounded-2xl border border-border/60 py-16 text-center shadow-sm"><Ticket className="w-10 h-10 mx-auto mb-3 text-muted-foreground/20" /><p className="font-bold text-muted-foreground text-sm">No tickets yet</p><p className="text-xs text-muted-foreground/60 mt-1">Purchase from active lotteries</p></div>;
+            return (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {items.map((ticket: any) => (
+                    <div key={ticket.id} className="bg-white rounded-2xl border border-border/60 shadow-sm hover:shadow-md transition-shadow">
+                      <div className="p-4 flex items-center gap-3">
+                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 font-mono font-black text-base border ${
+                          ticket.status === "winning" ? "bg-amber-50 text-amber-600 border-amber-200" : ticket.status === "losing" ? "bg-gray-50 text-gray-400 border-gray-200" : "bg-red-50 text-red-500 border-red-100"
+                        }`}>{ticket.ticketNumber}</div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold text-[13px] text-foreground truncate">{ticket.lottery?.title}</p>
+                          <p className="text-[10px] text-muted-foreground font-medium mt-0.5">{new Date(ticket.purchasedAt).toLocaleDateString()}</p>
+                        </div>
+                        <Badge variant={ticket.status === "winning" ? "default" : ticket.status === "purchased" ? "outline" : "secondary"} className="text-[9px] shrink-0 font-bold">
+                          {ticket.status === "winning" ? "Winner!" : ticket.status}
+                        </Badge>
+                      </div>
                     </div>
-                    <Badge variant={ticket.status === "winning" ? "default" : ticket.status === "purchased" ? "outline" : "secondary"} className="text-[9px] shrink-0 font-bold">
-                      {ticket.status === "winning" ? "Winner!" : ticket.status}
-                    </Badge>
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
+                <Pagination currentPage={ticketsPage} totalPages={totalPages} onPageChange={setTicketsPage} totalItems={totalItems} itemsPerPage={itemsPerPage} />
+              </>
+            );
+          })()}
         </TabsContent>
 
         <TabsContent value="completed" className="mt-4">
-          {completedLotteries.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-border/60 py-16 text-center shadow-sm"><Trophy className="w-10 h-10 mx-auto mb-3 text-muted-foreground/20" /><p className="font-bold text-muted-foreground text-sm">No completed lotteries</p></div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{completedLotteries.map(renderLotteryCard)}</div>
-          )}
+          {(() => {
+            const { totalPages, totalItems, itemsPerPage, getPageItems } = paginateItems(completedLotteries, ITEMS_PER_PAGE);
+            const items = getPageItems(completedPage);
+            if (completedLotteries.length === 0) return <div className="bg-white rounded-2xl border border-border/60 py-16 text-center shadow-sm"><Trophy className="w-10 h-10 mx-auto mb-3 text-muted-foreground/20" /><p className="font-bold text-muted-foreground text-sm">No completed lotteries</p></div>;
+            return (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{items.map(renderLotteryCard)}</div>
+                <Pagination currentPage={completedPage} totalPages={totalPages} onPageChange={setCompletedPage} totalItems={totalItems} itemsPerPage={itemsPerPage} />
+              </>
+            );
+          })()}
         </TabsContent>
       </Tabs>
     </div>

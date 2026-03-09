@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
+import { Pagination, paginateItems } from "@/components/pagination";
 import type { WalletTransaction } from "@shared/schema";
 import { Wallet, ArrowUpRight, ArrowDownLeft, Trophy, ShoppingCart, Clock, Users, Copy, QrCode, Download, Upload, ChevronRight, Shield } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
@@ -27,6 +28,8 @@ export default function WalletPage() {
   const { toast } = useToast();
   const [showDeposit, setShowDeposit] = useState(false);
   const [selectedTx, setSelectedTx] = useState<WalletTransaction | null>(null);
+  const [txPage, setTxPage] = useState(1);
+  const TX_PER_PAGE = 10;
 
   const { data: transactions = [], isLoading } = useQuery<WalletTransaction[]>({
     queryKey: ["/api/users/wallet/transactions"],
@@ -108,49 +111,59 @@ export default function WalletPage() {
           <span className="text-[11px] text-muted-foreground font-semibold">{transactions.length} total</span>
         </div>
 
-        {isLoading ? (
-          <div className="space-y-2">
-            {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[68px] w-full rounded-2xl" />)}
-          </div>
-        ) : transactions.length === 0 ? (
-          <div className="text-center py-16">
-            <div className="w-16 h-16 rounded-2xl bg-muted mx-auto mb-4 flex items-center justify-center">
-              <Clock className="w-7 h-7 text-muted-foreground/30" />
+        {(() => {
+          const { totalPages, totalItems, itemsPerPage, getPageItems } = paginateItems(transactions, TX_PER_PAGE);
+          const paginatedTx = getPageItems(txPage);
+          
+          if (isLoading) return (
+            <div className="space-y-2">
+              {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[68px] w-full rounded-2xl" />)}
             </div>
-            <p className="font-bold text-sm text-muted-foreground">No transactions yet</p>
-            <p className="text-xs mt-1 text-muted-foreground/60">Deposit funds to get started</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {transactions.map((tx) => {
-              const Icon = TX_ICONS[tx.type] || Wallet;
-              const isIncoming = tx.type === "credit" || tx.type === "prize" || tx.type === "commission";
-              return (
-                <button
-                  key={tx.id}
-                  className="w-full flex items-center gap-3.5 p-4 rounded-2xl bg-white border border-border/60 shadow-sm hover:shadow-md transition-all duration-150 active:scale-[0.99] text-left"
-                  onClick={() => setSelectedTx(tx)}
-                  data-testid={`tx-${tx.id}`}
-                >
-                  <div className={`w-11 h-11 rounded-xl ${TX_BG[tx.type]} flex items-center justify-center shrink-0`}>
-                    <Icon className={`w-5 h-5 ${TX_COLORS[tx.type]}`} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-[13px] text-foreground truncate">{tx.description}</p>
-                    <p className="text-[10px] text-muted-foreground font-medium mt-0.5">{new Date(tx.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} at {new Date(tx.createdAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</p>
-                  </div>
-                  <div className="text-right shrink-0 flex items-center gap-2">
-                    <div>
-                      <p className={`font-black text-sm ${TX_COLORS[tx.type]}`}>{isIncoming ? "+" : "-"}{parseFloat(tx.amount).toFixed(2)}</p>
-                      <p className="text-[9px] text-muted-foreground font-semibold uppercase tracking-wider text-right">{tx.type}</p>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground/30" />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
+          );
+          if (transactions.length === 0) return (
+            <div className="text-center py-16">
+              <div className="w-16 h-16 rounded-2xl bg-muted mx-auto mb-4 flex items-center justify-center">
+                <Clock className="w-7 h-7 text-muted-foreground/30" />
+              </div>
+              <p className="font-bold text-sm text-muted-foreground">No transactions yet</p>
+              <p className="text-xs mt-1 text-muted-foreground/60">Deposit funds to get started</p>
+            </div>
+          );
+          return (
+            <>
+              <div className="space-y-2">
+                {paginatedTx.map((tx) => {
+                  const Icon = TX_ICONS[tx.type] || Wallet;
+                  const isIncoming = tx.type === "credit" || tx.type === "prize" || tx.type === "commission";
+                  return (
+                    <button
+                      key={tx.id}
+                      className="w-full flex items-center gap-3.5 p-4 rounded-2xl bg-white border border-border/60 shadow-sm hover:shadow-md transition-all duration-150 active:scale-[0.99] text-left"
+                      onClick={() => setSelectedTx(tx)}
+                      data-testid={`tx-${tx.id}`}
+                    >
+                      <div className={`w-11 h-11 rounded-xl ${TX_BG[tx.type]} flex items-center justify-center shrink-0`}>
+                        <Icon className={`w-5 h-5 ${TX_COLORS[tx.type]}`} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-[13px] text-foreground truncate">{tx.description}</p>
+                        <p className="text-[10px] text-muted-foreground font-medium mt-0.5">{new Date(tx.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} at {new Date(tx.createdAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</p>
+                      </div>
+                      <div className="text-right shrink-0 flex items-center gap-2">
+                        <div>
+                          <p className={`font-black text-sm ${TX_COLORS[tx.type]}`}>{isIncoming ? "+" : "-"}{parseFloat(tx.amount).toFixed(2)}</p>
+                          <p className="text-[9px] text-muted-foreground font-semibold uppercase tracking-wider text-right">{tx.type}</p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-muted-foreground/30" />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+              <Pagination currentPage={txPage} totalPages={totalPages} onPageChange={setTxPage} totalItems={totalItems} itemsPerPage={itemsPerPage} />
+            </>
+          );
+        })()}
       </div>
 
       <Dialog open={showDeposit} onOpenChange={setShowDeposit}>

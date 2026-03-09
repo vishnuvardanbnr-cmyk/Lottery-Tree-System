@@ -15,6 +15,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { Pagination, paginateItems } from "@/components/pagination";
 import type { User, Lottery, SupportTicket } from "@shared/schema";
 import {
   Shield,
@@ -172,6 +173,7 @@ function AdminLotteries({ adminId }: { adminId: string }) {
   const [botLottery, setBotLottery] = useState<Lottery | null>(null);
   const [botCount, setBotCount] = useState(5);
   const [presetWinnerId, setPresetWinnerId] = useState("");
+  const [lotteryPage, setLotteryPage] = useState(1);
   const [newLottery, setNewLottery] = useState({
     title: "",
     description: "",
@@ -477,88 +479,95 @@ function AdminLotteries({ adminId }: { adminId: string }) {
             <p className="text-muted-foreground">No lotteries created yet</p>
           </CardContent>
         </Card>
-      ) : (
-        <div className="space-y-3">
-          {lotteries.map((lottery) => {
-            const fillPct = (lottery.soldTickets / lottery.maxTickets) * 100;
-            return (
-              <Card key={lottery.id} className="hover-elevate">
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-4 flex-wrap">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <h3 className="font-semibold">{lottery.title}</h3>
-                        <Badge variant={lottery.status === "active" ? "default" : "secondary"}>
-                          {lottery.status}
-                        </Badge>
-                        <Badge variant="outline" className="capitalize">{lottery.type}</Badge>
-                      </div>
-                      <p className="text-xs text-muted-foreground mb-2">{lottery.description}</p>
-                      <div className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
-                        <span>Price: {parseFloat(lottery.ticketPrice).toFixed(2)} {lottery.currency}</span>
-                        <span>Pool: {parseFloat(lottery.prizePool).toFixed(2)} {lottery.currency}</span>
-                        <span>Tickets: {lottery.soldTickets}/{lottery.maxTickets}</span>
-                      </div>
-                      <div className="mt-2">
-                        <Progress value={fillPct} className="h-1.5" />
-                      </div>
-                    </div>
+      ) : (() => {
+          const { totalPages, totalItems, itemsPerPage, getPageItems } = paginateItems(lotteries, 10);
+          const paginatedLotteries = getPageItems(lotteryPage);
+          return (
+            <>
+              <div className="space-y-3">
+                {paginatedLotteries.map((lottery) => {
+                  const fillPct = (lottery.soldTickets / lottery.maxTickets) * 100;
+                  return (
+                    <Card key={lottery.id} className="hover-elevate">
+                      <CardContent className="p-4">
+                        <div className="flex items-start gap-4 flex-wrap">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap mb-1">
+                              <h3 className="font-semibold">{lottery.title}</h3>
+                              <Badge variant={lottery.status === "active" ? "default" : "secondary"}>
+                                {lottery.status}
+                              </Badge>
+                              <Badge variant="outline" className="capitalize">{lottery.type}</Badge>
+                            </div>
+                            <p className="text-xs text-muted-foreground mb-2">{lottery.description}</p>
+                            <div className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
+                              <span>Price: {parseFloat(lottery.ticketPrice).toFixed(2)} {lottery.currency}</span>
+                              <span>Pool: {parseFloat(lottery.prizePool).toFixed(2)} {lottery.currency}</span>
+                              <span>Tickets: {lottery.soldTickets}/{lottery.maxTickets}</span>
+                            </div>
+                            <div className="mt-2">
+                              <Progress value={fillPct} className="h-1.5" />
+                            </div>
+                          </div>
 
-                    <div className="flex flex-wrap gap-2 shrink-0">
-                      {lottery.status === "draft" && (
-                        <Button
-                          size="sm"
-                          onClick={() => updateStatus(lottery.id, "active")}
-                          data-testid={`button-activate-${lottery.id}`}
-                        >
-                          <Play className="w-3.5 h-3.5 mr-1" />
-                          Activate
-                        </Button>
-                      )}
-                      {lottery.status === "active" && (
-                        <>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setBotLottery(lottery)}
-                            data-testid={`button-bots-${lottery.id}`}
-                          >
-                            <Bot className="w-3.5 h-3.5 mr-1" />
-                            Add Bots
-                          </Button>
-                          <Button
-                            size="sm"
-                            onClick={() => setDrawingLottery(lottery)}
-                            data-testid={`button-draw-${lottery.id}`}
-                          >
-                            <Trophy className="w-3.5 h-3.5 mr-1" />
-                            Draw
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => updateStatus(lottery.id, "cancelled")}
-                          >
-                            Cancel
-                          </Button>
-                        </>
-                      )}
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => deleteLottery(lottery.id)}
-                        data-testid={`button-delete-${lottery.id}`}
-                      >
-                        <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+                          <div className="flex flex-wrap gap-2 shrink-0">
+                            {lottery.status === "draft" && (
+                              <Button
+                                size="sm"
+                                onClick={() => updateStatus(lottery.id, "active")}
+                                data-testid={`button-activate-${lottery.id}`}
+                              >
+                                <Play className="w-3.5 h-3.5 mr-1" />
+                                Activate
+                              </Button>
+                            )}
+                            {lottery.status === "active" && (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setBotLottery(lottery)}
+                                  data-testid={`button-bots-${lottery.id}`}
+                                >
+                                  <Bot className="w-3.5 h-3.5 mr-1" />
+                                  Add Bots
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  onClick={() => setDrawingLottery(lottery)}
+                                  data-testid={`button-draw-${lottery.id}`}
+                                >
+                                  <Trophy className="w-3.5 h-3.5 mr-1" />
+                                  Draw
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() => updateStatus(lottery.id, "cancelled")}
+                                >
+                                  Cancel
+                                </Button>
+                              </>
+                            )}
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => deleteLottery(lottery.id)}
+                              data-testid={`button-delete-${lottery.id}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5 text-destructive" />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+              <Pagination currentPage={lotteryPage} totalPages={totalPages} onPageChange={setLotteryPage} totalItems={totalItems} itemsPerPage={itemsPerPage} />
+            </>
+          );
+        })()}
     </div>
   );
 }
@@ -761,27 +770,13 @@ function AdminUsers() {
           ))}
 
           {!search && total > 20 && (
-            <div className="flex justify-center gap-2 pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage(Math.max(1, page - 1))}
-                disabled={page === 1}
-              >
-                Previous
-              </Button>
-              <span className="text-sm text-muted-foreground flex items-center px-2">
-                Page {page} of {Math.ceil(total / 20)}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage(page + 1)}
-                disabled={page >= Math.ceil(total / 20)}
-              >
-                Next
-              </Button>
-            </div>
+            <Pagination
+              currentPage={page}
+              totalPages={Math.ceil(total / 20)}
+              onPageChange={setPage}
+              totalItems={total}
+              itemsPerPage={20}
+            />
           )}
         </div>
       )}
@@ -794,6 +789,7 @@ function AdminSupport({ adminId }: { adminId: string }) {
   const [selectedTicket, setSelectedTicket] = useState<any | null>(null);
   const [replyMessage, setReplyMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [supportPage, setSupportPage] = useState(1);
 
   const { data: tickets = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/admin/support"],
@@ -913,37 +909,44 @@ function AdminSupport({ adminId }: { adminId: string }) {
                 <p className="text-muted-foreground">No support tickets</p>
               </CardContent>
             </Card>
-          ) : (
-            <div className="space-y-2">
-              {tickets.map((ticket: any) => (
-                <Card
-                  key={ticket.id}
-                  className="hover-elevate cursor-pointer"
-                  onClick={() => setSelectedTicket(ticket)}
-                >
-                  <CardContent className="p-4 flex items-center gap-3 flex-wrap">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-medium text-sm">{ticket.subject}</p>
-                        <Badge variant="outline" className="text-xs">{ticket.user?.name}</Badge>
-                        <span className="text-xs text-muted-foreground font-mono">{ticket.user?.userId}</span>
-                      </div>
-                      {ticket.lastMessage && (
-                        <p className="text-xs text-muted-foreground truncate mt-0.5">{ticket.lastMessage}</p>
-                      )}
-                    </div>
-                    <Badge
-                      variant={ticket.status === "closed" ? "secondary" : ticket.status === "in_progress" ? "default" : "outline"}
-                      className="shrink-0"
-                    >
-                      {ticket.status.replace("_", " ")}
-                    </Badge>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
+          ) : (() => {
+              const { totalPages, totalItems, itemsPerPage, getPageItems } = paginateItems(tickets, 10);
+              const paginatedTickets = getPageItems(supportPage);
+              return (
+                <>
+                  <div className="space-y-2">
+                    {paginatedTickets.map((ticket: any) => (
+                      <Card
+                        key={ticket.id}
+                        className="hover-elevate cursor-pointer"
+                        onClick={() => setSelectedTicket(ticket)}
+                      >
+                        <CardContent className="p-4 flex items-center gap-3 flex-wrap">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <p className="font-medium text-sm">{ticket.subject}</p>
+                              <Badge variant="outline" className="text-xs">{ticket.user?.name}</Badge>
+                              <span className="text-xs text-muted-foreground font-mono">{ticket.user?.userId}</span>
+                            </div>
+                            {ticket.lastMessage && (
+                              <p className="text-xs text-muted-foreground truncate mt-0.5">{ticket.lastMessage}</p>
+                            )}
+                          </div>
+                          <Badge
+                            variant={ticket.status === "closed" ? "secondary" : ticket.status === "in_progress" ? "default" : "outline"}
+                            className="shrink-0"
+                          >
+                            {ticket.status.replace("_", " ")}
+                          </Badge>
+                          <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                  <Pagination currentPage={supportPage} totalPages={totalPages} onPageChange={setSupportPage} totalItems={totalItems} itemsPerPage={itemsPerPage} />
+                </>
+              );
+            })()}
         </>
       )}
     </div>
