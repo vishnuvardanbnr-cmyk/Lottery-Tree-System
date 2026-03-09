@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Lottery, WalletTransaction, LotteryTicket } from "@shared/schema";
 import { Link } from "wouter";
 import {
@@ -20,6 +21,11 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   ChevronRight,
+  Hash,
+  FileText,
+  Calendar,
+  Tag,
+  Link2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -94,6 +100,8 @@ export default function DashboardPage() {
   const { data: teamData } = useQuery<{ stats: { level: number; count: number; earnings: string }[] }>({
     queryKey: ["/api/users/referrals"],
   });
+
+  const [selectedTx, setSelectedTx] = useState<WalletTransaction | null>(null);
 
   const totalTeamMembers = teamData?.stats?.reduce((sum, s) => sum + s.count, 0) || 0;
   const activeTickets = myTickets.filter((t) => t.status === "purchased").length;
@@ -276,7 +284,12 @@ export default function DashboardPage() {
                 transactions.slice(0, 5).map((tx) => {
                   const isIncoming = tx.type === "credit" || tx.type === "prize" || tx.type === "commission";
                   return (
-                    <div key={tx.id} className="flex items-center gap-3 py-3 px-1">
+                    <button
+                      key={tx.id}
+                      className="w-full flex items-center gap-3 py-3 px-1 rounded-xl hover:bg-muted/50 transition-colors cursor-pointer text-left"
+                      onClick={() => setSelectedTx(tx)}
+                      data-testid={`activity-item-${tx.id}`}
+                    >
                       <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                         isIncoming ? "bg-emerald-50" : tx.type === "commission" ? "bg-orange-50" : "bg-red-50"
                       }`}>
@@ -298,12 +311,105 @@ export default function DashboardPage() {
                         {isIncoming ? "+" : "-"}
                         {parseFloat(tx.amount).toFixed(2)}
                       </p>
-                    </div>
+                      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/30 shrink-0" />
+                    </button>
                   );
                 })
               )}
             </div>
           </div>
+
+          <Dialog open={!!selectedTx} onOpenChange={(open) => !open && setSelectedTx(null)}>
+            <DialogContent className="sm:max-w-[400px]">
+              <DialogHeader>
+                <DialogTitle className="text-base font-bold">Transaction Details</DialogTitle>
+              </DialogHeader>
+              {selectedTx && (() => {
+                const isIncoming = selectedTx.type === "credit" || selectedTx.type === "prize" || selectedTx.type === "commission";
+                const typeLabels: Record<string, string> = {
+                  credit: "Credit", debit: "Debit", prize: "Prize", purchase: "Purchase", commission: "Commission",
+                };
+                const typeColors: Record<string, string> = {
+                  credit: "bg-emerald-50 text-emerald-700 border-emerald-200",
+                  debit: "bg-red-50 text-red-700 border-red-200",
+                  prize: "bg-amber-50 text-amber-700 border-amber-200",
+                  purchase: "bg-red-50 text-red-700 border-red-200",
+                  commission: "bg-orange-50 text-orange-700 border-orange-200",
+                };
+                return (
+                  <div className="space-y-4">
+                    <div className="flex flex-col items-center py-3">
+                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3 ${
+                        isIncoming ? "bg-emerald-50" : "bg-red-50"
+                      }`}>
+                        {isIncoming ? (
+                          <ArrowDownLeft className="w-6 h-6 text-emerald-600" />
+                        ) : (
+                          <ArrowUpRight className="w-6 h-6 text-red-600" />
+                        )}
+                      </div>
+                      <p className={`text-2xl font-black ${
+                        isIncoming ? "text-emerald-600" : "text-red-600"
+                      }`}>
+                        {isIncoming ? "+" : "-"}{parseFloat(selectedTx.amount).toFixed(2)} USDT
+                      </p>
+                      <Badge variant="outline" className={`mt-2 text-[10px] font-bold border ${typeColors[selectedTx.type] || ""}`}>
+                        {typeLabels[selectedTx.type] || selectedTx.type}
+                      </Badge>
+                    </div>
+
+                    <div className="bg-muted/30 rounded-xl border border-border/60 divide-y divide-border/60">
+                      <div className="flex items-center gap-3 px-4 py-3">
+                        <FileText className="w-4 h-4 text-muted-foreground shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[10px] text-muted-foreground font-medium">Description</p>
+                          <p className="text-[13px] font-semibold text-foreground">{selectedTx.description || "—"}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 px-4 py-3">
+                        <Calendar className="w-4 h-4 text-muted-foreground shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[10px] text-muted-foreground font-medium">Date & Time</p>
+                          <p className="text-[13px] font-semibold text-foreground">
+                            {new Date(selectedTx.createdAt).toLocaleDateString(undefined, {
+                              year: "numeric", month: "long", day: "numeric",
+                            })}{" "}
+                            at{" "}
+                            {new Date(selectedTx.createdAt).toLocaleTimeString(undefined, {
+                              hour: "2-digit", minute: "2-digit",
+                            })}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 px-4 py-3">
+                        <Tag className="w-4 h-4 text-muted-foreground shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[10px] text-muted-foreground font-medium">Type</p>
+                          <p className="text-[13px] font-semibold text-foreground capitalize">{selectedTx.type}</p>
+                        </div>
+                      </div>
+                      {selectedTx.reference && (
+                        <div className="flex items-center gap-3 px-4 py-3">
+                          <Link2 className="w-4 h-4 text-muted-foreground shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-[10px] text-muted-foreground font-medium">Reference</p>
+                            <p className="text-[13px] font-semibold text-foreground font-mono break-all">{selectedTx.reference}</p>
+                          </div>
+                        </div>
+                      )}
+                      <div className="flex items-center gap-3 px-4 py-3">
+                        <Hash className="w-4 h-4 text-muted-foreground shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[10px] text-muted-foreground font-medium">Transaction ID</p>
+                          <p className="text-[13px] font-semibold text-foreground font-mono break-all">{selectedTx.id}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
     </div>
