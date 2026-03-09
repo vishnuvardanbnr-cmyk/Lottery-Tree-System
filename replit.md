@@ -1,0 +1,60 @@
+# LottoChain - Web3 Lottery Platform
+
+## Overview
+A professional web3 lottery platform with decentralized lottery management, referral system, wallet integration, and a comprehensive admin panel.
+
+## Architecture
+- **Frontend**: React + TypeScript + TanStack Query + Wouter (routing) + shadcn/ui
+- **Backend**: Express.js + Node.js 
+- **Database**: PostgreSQL via Drizzle ORM
+- **Auth**: Wallet (MetaMask/Web3) + Email OTP (with SMTP or fallback 000000)
+
+## Key Features
+- Web3 wallet connect (MetaMask) + email OTP login
+- Account activation with referral code
+- Profile setup (name, phone with country code, email)
+- 10-level referral tree system with commission tracking
+- Two lottery types: Random ticket (system generates 6-digit number) and Custom ticket (user chooses)
+- Admin panel with full control (create/manage lotteries, users, support, SMTP)
+- Admin can preset winner, add bot tickets to fill draws
+- Support ticket system with real-time messaging
+- Wallet transaction history
+
+## Pages
+- `/` - Connect page (wallet + email login)
+- `/activate` - Account activation (referral code)
+- `/profile-setup` - Profile setup
+- `/dashboard` - Main dashboard
+- `/team` - 10-level referral tree
+- `/wallet` - Balance + transaction history  
+- `/lottery` - Browse and buy lottery tickets
+- `/lottery/:id` - Lottery detail + ticket purchase
+- `/support` - Support tickets
+- `/profile` - User profile
+- `/admin` - Admin panel (users, lotteries, support, SMTP)
+
+## Default Admin Account
+- Email: admin@lottochain.com
+- OTP: 000000 (when SMTP not configured)
+- User ID: Auto-generated (check logs)
+
+## Database Tables
+- `users` - User accounts with wallet, email, referral code, User ID
+- `referrals` - 10-level referral relationships
+- `lotteries` - Lottery draws (random/custom)
+- `lottery_tickets` - Purchased tickets
+- `otp_codes` - Email OTP codes
+- `smtp_settings` - SMTP email configuration
+- `support_tickets` - Support tickets
+- `support_messages` - Support ticket messages
+- `wallet_transactions` - Balance history
+
+## Environment Variables
+- `DATABASE_URL` - PostgreSQL connection string (auto-provisioned)
+- `SESSION_SECRET` - Session secret
+
+## Development Notes
+- User ID header `x-user-id` is used for authentication
+- Admin auth via `x-user-id` + DB check for `isAdmin: true`
+- OTP fallback: if no SMTP configured, code is always `000000`
+- Wallet addresses are stored lowercase
