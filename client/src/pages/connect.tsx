@@ -30,7 +30,6 @@ export default function ConnectPage() {
     try {
       await apiRequest("POST", "/api/auth/email/send-otp", { email });
       setOtpSent(true);
-      toast({ title: "OTP sent!", description: "Check your email for the code" });
     } catch (err: any) {
       toast({ title: "Failed to send OTP", description: err.message, variant: "destructive" });
     } finally {

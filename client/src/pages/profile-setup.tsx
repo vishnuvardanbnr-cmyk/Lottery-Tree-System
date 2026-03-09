@@ -40,7 +40,6 @@ export default function ProfileSetupPage() {
       const res = await apiRequest("PUT", "/api/users/me", { name: name.trim(), email: email.trim() || undefined, phone: phone.trim() || undefined, countryCode });
       const updatedUser = await res.json();
       setUser(updatedUser);
-      toast({ title: "Profile saved!", description: "Welcome to LottoChain" });
       navigate("/dashboard");
     } catch (err: any) {
       toast({ title: "Failed to save profile", description: err.message, variant: "destructive" });
