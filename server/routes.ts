@@ -138,7 +138,9 @@ export async function registerRoutes(
       const stats = await storage.getReferralStats(userId);
       const tree = await storage.getReferralTree(userId);
       const directSponsors = await storage.getDirectSponsors(userId);
-      res.json({ stats, tree, directSponsors });
+      const sanitizedTree = tree.map(item => ({ ...item, user: sanitizeUser(item.user) }));
+      const sanitizedSponsors = directSponsors.map(u => sanitizeUser(u));
+      res.json({ stats, tree: sanitizedTree, directSponsors: sanitizedSponsors });
     } catch (err: any) {
       res.status(500).json({ message: err.message });
     }
