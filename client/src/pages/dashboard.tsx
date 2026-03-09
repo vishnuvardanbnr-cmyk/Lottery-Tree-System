@@ -176,13 +176,13 @@ export default function DashboardPage() {
           <Skeleton className="h-52 w-full rounded-2xl" />
         ) : featuredLotteries.length > 0 ? (
           <div className="space-y-4">
-            {featuredLotteries.map((lottery) => (
+            {featuredLotteries.map((lottery, index) => (
               <div key={lottery.id} className="hero-gradient rounded-2xl overflow-hidden glow-red">
                 <div className="p-5 md:p-7 relative overflow-hidden">
                   <div className="relative z-10">
                     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-4" style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.15)' }}>
                       <Timer className="w-3 h-3 text-amber-300" />
-                      <span className="text-white/80 text-[10px] font-bold uppercase tracking-widest">Next Draw</span>
+                      <span className="text-white/80 text-[10px] font-bold uppercase tracking-widest">{index === 0 ? "Current Draw" : "Upcoming"}</span>
                     </div>
                     <h3 className="text-xl md:text-2xl font-black text-white mb-1" data-testid={`text-featured-lottery-${lottery.id}`}>
                       {lottery.title}
