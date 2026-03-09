@@ -11,10 +11,10 @@ const TX_ICONS: Record<string, typeof Wallet> = {
   credit: ArrowDownLeft, debit: ArrowUpRight, prize: Trophy, purchase: ShoppingCart, commission: Users,
 };
 const TX_COLORS: Record<string, string> = {
-  credit: "text-emerald-600", debit: "text-red-600", prize: "text-amber-600", purchase: "text-blue-600", commission: "text-orange-600",
+  credit: "text-emerald-600", debit: "text-red-600", prize: "text-amber-600", purchase: "text-rose-600", commission: "text-orange-600",
 };
 const TX_BG: Record<string, string> = {
-  credit: "bg-emerald-50", debit: "bg-red-50", prize: "bg-amber-50", purchase: "bg-blue-50", commission: "bg-orange-50",
+  credit: "bg-emerald-50", debit: "bg-red-50", prize: "bg-amber-50", purchase: "bg-rose-50", commission: "bg-orange-50",
 };
 const TX_LABELS: Record<string, string> = {
   credit: "Deposit", debit: "Withdrawal", prize: "Prize Won", purchase: "Ticket Purchase", commission: "Commission",

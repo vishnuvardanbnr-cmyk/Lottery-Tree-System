@@ -140,15 +140,15 @@ export default function ProfilePage() {
           {user?.walletAddress && (
             <div className="border-t border-border">
               <div className="p-4 md:p-5 flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/5 border border-blue-500/10 flex items-center justify-center shrink-0">
-                  <Wallet className="w-4 h-4 text-blue-600/70" />
+                <div className="w-10 h-10 rounded-xl bg-red-500/5 border border-red-500/10 flex items-center justify-center shrink-0">
+                  <Wallet className="w-4 h-4 text-red-600/70" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">Deposit Address</p>
                   <p className="font-mono text-xs text-foreground/70 mt-0.5 break-all">{user.walletAddress}</p>
                 </div>
                 <button
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-blue-600 hover:bg-blue-50 transition-all shrink-0"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-red-600 hover:bg-red-50 transition-all shrink-0"
                   onClick={() => copy(user.walletAddress || "", "Wallet address")}
                   data-testid="button-copy-wallet"
                 >

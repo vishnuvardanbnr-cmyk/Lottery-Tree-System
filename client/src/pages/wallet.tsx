@@ -283,7 +283,7 @@ export default function WalletPage() {
                 {depositStatus && (
                   <div className={`rounded-xl p-3.5 flex items-start gap-2.5 border ${
                     depositStatus.status === "success" ? "bg-emerald-50 border-emerald-200" :
-                    depositStatus.status === "found" ? "bg-blue-50 border-blue-200" :
+                    depositStatus.status === "found" ? "bg-amber-50 border-amber-200" :
                     depositStatus.status === "insufficient" ? "bg-amber-50 border-amber-200" :
                     "bg-muted/50 border-border"
                   }`}>
@@ -292,12 +292,12 @@ export default function WalletPage() {
                     ) : depositStatus.status === "insufficient" ? (
                       <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                     ) : (
-                      <RefreshCw className="w-4 h-4 text-blue-600 shrink-0 mt-0.5 animate-spin" />
+                      <RefreshCw className="w-4 h-4 text-amber-600 shrink-0 mt-0.5 animate-spin" />
                     )}
                     <p className={`text-[11px] font-medium leading-relaxed ${
                       depositStatus.status === "success" ? "text-emerald-700" :
                       depositStatus.status === "insufficient" ? "text-amber-700" :
-                      "text-blue-700"
+                      "text-amber-700"
                     }`}>
                       {depositStatus.message}
                     </p>
@@ -346,9 +346,9 @@ export default function WalletPage() {
               <DialogTitle className="font-black text-xl text-center text-foreground">Withdraw USDT</DialogTitle>
             </DialogHeader>
             <div className="flex justify-center mt-4">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200">
-                <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-                <span className="text-blue-700 text-[10px] font-bold uppercase tracking-widest">BEP20 Network</span>
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 border border-amber-200">
+                <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                <span className="text-amber-700 text-[10px] font-bold uppercase tracking-widest">BEP20 Network</span>
               </div>
             </div>
           </div>

@@ -147,7 +147,7 @@ function AdminStats() {
   });
 
   const items = [
-    { label: "Total Users", value: stats?.totalUsers, icon: Users, color: "text-blue-500", bg: "bg-blue-500/10" },
+    { label: "Total Users", value: stats?.totalUsers, icon: Users, color: "text-red-500", bg: "bg-red-500/10" },
     { label: "Active Users", value: stats?.activeUsers, icon: UserCheck, color: "text-emerald-500", bg: "bg-emerald-500/10" },
     { label: "Total Lotteries", value: stats?.totalLotteries, icon: Ticket, color: "text-red-500", bg: "bg-red-500/10" },
     { label: "Active Lotteries", value: stats?.activeLotteries, icon: Play, color: "text-amber-500", bg: "bg-amber-500/10" },

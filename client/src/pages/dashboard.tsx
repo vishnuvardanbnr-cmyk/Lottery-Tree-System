@@ -155,7 +155,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[
             { title: "Balance", value: parseFloat(user?.walletBalance || "0").toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), sub: "USDT", icon: Wallet, color: "text-emerald-600", bg: "bg-emerald-50", borderColor: "border-emerald-100" },
-            { title: "Tickets", value: activeTickets.toString(), sub: "Active", icon: Ticket, color: "text-blue-600", bg: "bg-blue-50", borderColor: "border-blue-100" },
+            { title: "Tickets", value: activeTickets.toString(), sub: "Active", icon: Ticket, color: "text-red-600", bg: "bg-red-50", borderColor: "border-red-100" },
             { title: "Team", value: totalTeamMembers.toString(), sub: "Members", icon: Users, color: "text-orange-600", bg: "bg-orange-50", borderColor: "border-orange-100" },
             { title: "Earnings", value: totalEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), sub: "USDT", icon: TrendingUp, color: "text-amber-600", bg: "bg-amber-50", borderColor: "border-amber-100" },
           ].map((stat) => (
@@ -363,7 +363,7 @@ export default function DashboardPage() {
                   credit: "bg-emerald-50 text-emerald-700 border-emerald-200",
                   debit: "bg-red-50 text-red-700 border-red-200",
                   prize: "bg-amber-50 text-amber-700 border-amber-200",
-                  purchase: "bg-blue-50 text-blue-700 border-blue-200",
+                  purchase: "bg-rose-50 text-rose-700 border-rose-200",
                   commission: "bg-orange-50 text-orange-700 border-orange-200",
                 };
                 return (

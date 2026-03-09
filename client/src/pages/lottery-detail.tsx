@@ -115,7 +115,7 @@ export default function LotteryDetailPage() {
                   <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">{item.label}</p>
                   {item.isType ? (
                     <div className="flex items-center justify-center gap-1 mt-1.5">
-                      {lottery.type === "random" ? <Zap className="w-4 h-4 text-amber-500" /> : <Ticket className="w-4 h-4 text-blue-500" />}
+                      {lottery.type === "random" ? <Zap className="w-4 h-4 text-amber-500" /> : <Ticket className="w-4 h-4 text-red-500" />}
                       <p className="font-black text-sm capitalize text-foreground">{item.value}</p>
                     </div>
                   ) : (

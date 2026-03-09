@@ -15,7 +15,7 @@ const LEVEL_COLORS = [
   "from-red-500 to-red-600",
   "from-rose-500 to-rose-600",
   "from-emerald-500 to-emerald-600",
-  "from-blue-500 to-blue-600",
+  "from-red-500 to-red-600",
   "from-cyan-500 to-cyan-600",
   "from-amber-600 to-amber-700",
   "from-pink-500 to-pink-600",

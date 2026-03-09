@@ -106,7 +106,7 @@ export default function SupportPage() {
                   const isAdmin = msg.isAdmin;
                   return (
                     <div key={msg.id} className={`flex ${isMe && !isAdmin ? "justify-end" : "justify-start"}`}>
-                      <div className={`max-w-[85%] md:max-w-md p-3.5 rounded-2xl text-sm ${isAdmin ? "bg-red-50 border border-red-100 rounded-tl-sm" : isMe ? "bg-blue-50 border border-blue-100 rounded-tr-sm" : "bg-muted border border-border rounded-tl-sm"}`}>
+                      <div className={`max-w-[85%] md:max-w-md p-3.5 rounded-2xl text-sm ${isAdmin ? "bg-red-50 border border-red-100 rounded-tl-sm" : isMe ? "bg-red-50 border border-red-100 rounded-tr-sm" : "bg-muted border border-border rounded-tl-sm"}`}>
                         {isAdmin && <p className="text-[9px] text-red-600 mb-1 font-bold uppercase tracking-wider">Support Team</p>}
                         <p className="leading-relaxed text-foreground">{msg.message}</p>
                         <p className="text-[9px] mt-2 text-muted-foreground font-medium">{new Date(msg.createdAt).toLocaleString()}</p>
