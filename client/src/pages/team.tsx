@@ -46,7 +46,6 @@ export default function TeamPage() {
     window.open(`https://wa.me/?text=${message}`, "_blank");
   };
   const getMembersByLevel = (level: number) => tree.filter(item => item.level === level);
-  const levelsWithMembers = stats.filter(s => s.count > 0);
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -55,28 +54,28 @@ export default function TeamPage() {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h1 className="text-2xl md:text-3xl font-black text-white">My Team</h1>
-              <p className="text-white/25 text-sm font-medium mt-0.5">Build your referral network</p>
+              <p className="text-white/60 text-sm font-medium mt-0.5">Build your referral network</p>
             </div>
             <div className="flex gap-2.5">
-              <div className="rounded-xl px-3.5 py-2.5 text-center" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.06)' }}>
+              <div className="rounded-xl px-3.5 py-2.5 text-center" style={{ background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.2)' }}>
                 <span className="text-white font-black text-lg block leading-none">{totalMembers}</span>
-                <span className="text-white/20 text-[9px] font-bold uppercase tracking-wider">Total</span>
+                <span className="text-white/50 text-[9px] font-bold uppercase tracking-wider">Total</span>
               </div>
-              <div className="rounded-xl px-3.5 py-2.5 text-center" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.06)' }}>
+              <div className="rounded-xl px-3.5 py-2.5 text-center" style={{ background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.2)' }}>
                 <span className="text-white font-black text-lg block leading-none">{directCount}</span>
-                <span className="text-white/20 text-[9px] font-bold uppercase tracking-wider">Direct</span>
+                <span className="text-white/50 text-[9px] font-bold uppercase tracking-wider">Direct</span>
               </div>
             </div>
           </div>
-          <div className="rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)' }}>
-            <p className="text-white/20 text-[10px] font-bold uppercase tracking-widest mb-1.5">Your Referral Code</p>
+          <div className="rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.15)' }}>
+            <p className="text-white/50 text-[10px] font-bold uppercase tracking-widest mb-1.5">Your Referral Code</p>
             <div className="flex items-center justify-between gap-3">
               <p className="text-white font-black font-mono text-xl tracking-[0.2em]">{user?.referralCode}</p>
               <div className="flex gap-2 shrink-0">
-                <button className="h-9 px-3 rounded-xl flex items-center justify-center transition-all active:scale-95" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.06)' }} onClick={copyReferralCode} data-testid="button-copy-code">
-                  <Copy className="w-3.5 h-3.5 text-white/60" />
+                <button className="h-9 px-3 rounded-xl flex items-center justify-center transition-all active:scale-95" style={{ background: 'rgba(255,255,255,0.2)', border: '1px solid rgba(255,255,255,0.2)' }} onClick={copyReferralCode} data-testid="button-copy-code">
+                  <Copy className="w-3.5 h-3.5 text-white" />
                 </button>
-                <button className="h-9 px-4 rounded-xl font-bold text-xs text-white flex items-center gap-1.5 transition-all active:scale-95" style={{ background: '#25d366', boxShadow: '0 4px 12px -4px rgba(37,211,102,0.4)' }} onClick={shareOnWhatsApp} data-testid="button-whatsapp-share">
+                <button className="h-9 px-4 rounded-xl font-bold text-xs text-white flex items-center gap-1.5 transition-all active:scale-95 shadow-md" style={{ background: '#25d366' }} onClick={shareOnWhatsApp} data-testid="button-whatsapp-share">
                   <SiWhatsapp className="w-3.5 h-3.5" />Share
                 </button>
               </div>
@@ -97,34 +96,34 @@ export default function TeamPage() {
           </TabsList>
 
           <TabsContent value="direct" className="mt-4">
-            <div className="rounded-2xl overflow-hidden" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)' }}>
-              <div className="px-5 py-4 font-bold text-sm" style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>Direct Referrals</div>
+            <div className="bg-white rounded-2xl border border-border/60 shadow-sm overflow-hidden">
+              <div className="px-5 py-4 font-bold text-sm text-foreground border-b border-border">Direct Referrals</div>
               <div className="p-4">
                 {isLoading ? (
                   <div className="space-y-2.5">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}</div>
                 ) : directSponsors.length === 0 ? (
                   <div className="text-center py-14">
-                    <UserPlus className="w-10 h-10 mx-auto mb-3 text-white/8" />
-                    <p className="font-bold text-sm text-white/30">No direct referrals yet</p>
-                    <p className="text-xs mt-1 text-white/15 mb-4">Share your referral code to start building your team</p>
-                    <button className="h-9 px-5 rounded-xl font-bold text-xs text-white inline-flex items-center gap-1.5 transition-all active:scale-95" style={{ background: '#25d366' }} onClick={shareOnWhatsApp} data-testid="button-whatsapp-empty">
+                    <UserPlus className="w-10 h-10 mx-auto mb-3 text-muted-foreground/20" />
+                    <p className="font-bold text-sm text-muted-foreground">No direct referrals yet</p>
+                    <p className="text-xs mt-1 text-muted-foreground/60 mb-4">Share your referral code to start building your team</p>
+                    <button className="h-9 px-5 rounded-xl font-bold text-xs text-white inline-flex items-center gap-1.5 transition-all active:scale-95 shadow-md" style={{ background: '#25d366' }} onClick={shareOnWhatsApp} data-testid="button-whatsapp-empty">
                       <SiWhatsapp className="w-3.5 h-3.5" />Share on WhatsApp
                     </button>
                   </div>
                 ) : (
                   <div className="space-y-2">
                     {directSponsors.map((member, idx) => (
-                      <div key={member.id} className="flex items-center gap-3 p-3.5 rounded-xl" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)' }} data-testid={`direct-member-${idx}`}>
-                        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'rgba(185,28,28,0.1)', border: '1px solid rgba(185,28,28,0.12)' }}>
-                          <span className="text-sm font-black text-red-400">{(member.name || "U")[0].toUpperCase()}</span>
+                      <div key={member.id} className="flex items-center gap-3 p-3.5 rounded-xl bg-muted/30 border border-border/50" data-testid={`direct-member-${idx}`}>
+                        <div className="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center shrink-0">
+                          <span className="text-sm font-black text-red-500">{(member.name || "U")[0].toUpperCase()}</span>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-[13px] truncate">{member.name || "Anonymous"}</p>
-                          <span className="text-[10px] text-white/20 font-mono font-semibold">{member.userId}</span>
+                          <p className="font-bold text-[13px] text-foreground truncate">{member.name || "Anonymous"}</p>
+                          <span className="text-[10px] text-muted-foreground font-mono font-semibold">{member.userId}</span>
                         </div>
                         <div className="flex flex-col items-end gap-1 shrink-0">
                           <Badge variant={member.status === "active" ? "default" : "secondary"} className="text-[9px] font-bold">{member.status}</Badge>
-                          <span className="text-[9px] text-white/20 flex items-center gap-0.5 font-medium"><Calendar className="w-2.5 h-2.5" />{new Date(member.createdAt).toLocaleDateString()}</span>
+                          <span className="text-[9px] text-muted-foreground flex items-center gap-0.5 font-medium"><Calendar className="w-2.5 h-2.5" />{new Date(member.createdAt).toLocaleDateString()}</span>
                         </div>
                       </div>
                     ))}
@@ -137,12 +136,12 @@ export default function TeamPage() {
           <TabsContent value="team" className="mt-4 space-y-2.5">
             {isLoading ? (
               <div className="space-y-2.5">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}</div>
-            ) : levelsWithMembers.length === 0 ? (
-              <div className="rounded-2xl py-14 text-center" style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)' }}>
-                <Users className="w-10 h-10 mx-auto mb-3 text-white/8" />
-                <p className="font-bold text-sm text-white/30">No team members yet</p>
-                <p className="text-xs mt-1 text-white/15 mb-4">Share your referral code to build your team</p>
-                <button className="h-9 px-5 rounded-xl font-bold text-xs text-white inline-flex items-center gap-1.5 transition-all active:scale-95" style={{ background: '#25d366' }} onClick={shareOnWhatsApp}>
+            ) : totalMembers === 0 ? (
+              <div className="bg-white rounded-2xl border border-border/60 py-14 text-center shadow-sm">
+                <Users className="w-10 h-10 mx-auto mb-3 text-muted-foreground/20" />
+                <p className="font-bold text-sm text-muted-foreground">No team members yet</p>
+                <p className="text-xs mt-1 text-muted-foreground/60 mb-4">Share your referral code to build your team</p>
+                <button className="h-9 px-5 rounded-xl font-bold text-xs text-white inline-flex items-center gap-1.5 transition-all active:scale-95 shadow-md" style={{ background: '#25d366' }} onClick={shareOnWhatsApp}>
                   <SiWhatsapp className="w-3.5 h-3.5" />Share on WhatsApp
                 </button>
               </div>
@@ -154,32 +153,32 @@ export default function TeamPage() {
                 const members = getMembersByLevel(level);
                 const isExpanded = expandedLevel === level;
                 return (
-                  <div key={level} className={`rounded-2xl overflow-hidden ${count === 0 ? "opacity-30" : ""}`} style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)' }}>
+                  <div key={level} className={`bg-white rounded-2xl border border-border/60 shadow-sm overflow-hidden ${count === 0 ? "opacity-40" : ""}`}>
                     <button className="w-full text-left" onClick={() => count > 0 && setExpandedLevel(isExpanded ? null : level)} disabled={count === 0} data-testid={`level-toggle-${level}`}>
                       <div className="flex items-center gap-3 p-4">
                         <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${LEVEL_COLORS[i]} flex items-center justify-center shrink-0`}>
                           <span className="text-white text-[11px] font-black">L{level}</span>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-[13px]">Level {level}</p>
-                          <p className="text-[10px] text-white/20 font-medium">{count} {count === 1 ? "member" : "members"}</p>
+                          <p className="font-bold text-[13px] text-foreground">Level {level}</p>
+                          <p className="text-[10px] text-muted-foreground font-medium">{count} {count === 1 ? "member" : "members"}</p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <Badge variant="outline" className="text-[10px] font-bold font-mono">{count}</Badge>
-                          {count > 0 && (isExpanded ? <ChevronUp className="w-4 h-4 text-white/20" /> : <ChevronDown className="w-4 h-4 text-white/20" />)}
+                          {count > 0 && (isExpanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />)}
                         </div>
                       </div>
                     </button>
                     {isExpanded && count > 0 && (
-                      <div className="px-4 pb-4 space-y-1.5 pt-2.5" style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
+                      <div className="px-4 pb-4 space-y-1.5 pt-2.5 border-t border-border">
                         {members.map((item, idx) => (
-                          <div key={idx} className="flex items-center gap-3 p-2.5 rounded-lg" style={{ background: 'rgba(255,255,255,0.015)' }} data-testid={`team-member-l${level}-${idx}`}>
-                            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'rgba(185,28,28,0.1)' }}>
-                              <span className="text-xs font-black text-red-400">{(item.user.name || "U")[0].toUpperCase()}</span>
+                          <div key={idx} className="flex items-center gap-3 p-2.5 rounded-lg bg-muted/30" data-testid={`team-member-l${level}-${idx}`}>
+                            <div className="w-8 h-8 rounded-lg bg-red-50 border border-red-100 flex items-center justify-center shrink-0">
+                              <span className="text-xs font-black text-red-500">{(item.user.name || "U")[0].toUpperCase()}</span>
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="font-semibold text-[13px] truncate">{item.user.name || "Anonymous"}</p>
-                              <p className="text-[9px] text-white/20 font-mono font-semibold">{item.user.userId}</p>
+                              <p className="font-semibold text-[13px] text-foreground truncate">{item.user.name || "Anonymous"}</p>
+                              <p className="text-[9px] text-muted-foreground font-mono font-semibold">{item.user.userId}</p>
                             </div>
                             <Badge variant={item.user.status === "active" ? "default" : "secondary"} className="text-[9px] shrink-0 font-bold">{item.user.status}</Badge>
                           </div>

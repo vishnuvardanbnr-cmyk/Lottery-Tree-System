@@ -67,25 +67,23 @@ A professional web3 lottery platform with decentralized lottery management, refe
 - `safe-area-bottom` CSS class for iOS notch support
 - `scrollbar-hide` utility class for clean scroll containers
 
-## Theme & Design System (Premium Redesign v2)
-- Dark red/gold crypto theme with premium surface treatment
-- Background: HSL(0 20% 5%), Primary: HSL(0 72% 48%)
-- Surface pattern: `rgba(255,255,255,0.02)` background + `rgba(255,255,255,0.04)` border (replaces Card components in most places)
-- CSS utilities: `.hero-gradient` (dark gradient with radial light orbs via ::before), `.stat-card` (glassmorphism with hover), `.premium-surface`, `.glass-card`, `.glow-red`, `.glow-gold`
-- Typography: Inter font, `letter-spacing: -0.025em` headings, `font-black` for primary values/headings, `font-bold` for secondary labels
-- Labels: `text-[10px] font-bold uppercase tracking-widest text-white/25`
-- Header: linear-gradient `rgba(13,5,5,0.96)` with `backdrop-blur(24px)`, `border-bottom: 1px solid rgba(255,255,255,0.04)`
-- Mobile nav: `linear-gradient(180deg, rgba(13,5,5,0.95), rgba(10,4,4,0.98))` with `backdrop-blur(24px)`
-- Sidebar logo icon: gradient `#dc2626 -> #b91c1c` with `boxShadow` glow + `text-amber-300` Zap icon
-- Hero sections: `.hero-gradient` class with `::before` radial gradients for ambient lighting
-- Wallet hero: custom inline gradient with centered balance, dollar-sign prefix
-- Accent colors: emerald for income, red for expense, amber for prizes, orange for commission, blue for tickets
-- Buttons: inline gradient backgrounds with `inset 0 1px 0 rgba(255,255,255,0.1)` highlight + shadow
-- Active states: `active:scale-[0.98]` or `active:scale-[0.95]` for press feedback
-- Radius: `--radius: .75rem`, rounded-2xl for cards/containers, rounded-xl for inputs/buttons
-- Connect page: centered glass card with radial gradient ambient lighting
-- Custom scrollbar: 4px, transparent track, rgba(255,255,255,0.08) thumb
-- `fontVariantNumeric: 'tabular-nums'` on numeric displays for alignment
+## Theme & Design System (Light Mode v3)
+- LIGHT MODE with red/gold crypto branding
+- Background: HSL(0 0% 97%), Cards: white with `border-border/60 shadow-sm`
+- CSS utilities: `.hero-gradient` (red gradient with ::before radial orbs — white text on hero), `.stat-card` (white bg, subtle shadow, hover), `.premium-surface`, `.glass-card`, `.glow-red`, `.glow-gold`
+- Typography: Inter font, `font-black` for primary values, `font-bold` for labels
+- Labels: `text-[10px] font-bold uppercase tracking-widest text-muted-foreground`
+- Header: `bg-white border-b border-border shadow-sm`
+- Mobile nav: `bg-white border-t border-border shadow-lg`
+- Sidebar: white bg, standard border colors
+- Hero sections: `.hero-gradient` (red gradient) with white text, retained on Dashboard, Wallet, Team
+- Connect/Profile-setup pages: soft gradient background `#fef2f2 → #fff7ed → #f8fafc`, centered white card with shadow
+- Accent colors: emerald-600 income, red-600 expense, amber-600 prizes, orange-600 commission, blue-600 tickets
+- Buttons: `linear-gradient(135deg, #dc2626, #b91c1c)` with shadow, white text
+- Active states: `active:scale-[0.98]` press feedback
+- Radius: `--radius: .75rem`, rounded-2xl cards, rounded-xl inputs/buttons
+- Dialog centering: `sm:max-w-[400px]` on DialogContent, NO `mx-4` — Radix handles `fixed left-[50%] top-[50%] translate`
+- `fontVariantNumeric: 'tabular-nums'` on numeric displays
 
 ## Development Notes
 - User ID header `x-user-id` is used for authentication
