@@ -88,7 +88,7 @@ export default function LotteryDetailPage() {
     <div className="px-4 py-6 md:p-6 space-y-6 max-w-4xl mx-auto">
       <div className="flex items-center gap-3">
         <Link href="/lottery"><button className="shrink-0 w-9 h-9 rounded-xl bg-muted/50 border border-border flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors" data-testid="button-back"><ArrowLeft className="w-4 h-4" /></button></Link>
-        <div className="min-w-0"><h1 className="text-lg md:text-2xl font-black text-foreground truncate">{lottery.title}</h1><p className="text-muted-foreground text-xs md:text-sm truncate font-medium">{lottery.description}</p></div>
+        <div className="min-w-0"><h1 className="text-lg md:text-2xl font-black text-foreground truncate">{lottery.title}</h1>{lottery.subtitle && <p className="text-foreground/70 text-xs md:text-sm truncate font-semibold">{lottery.subtitle}</p>}<p className="text-muted-foreground text-xs md:text-sm truncate font-medium">{lottery.description}</p></div>
       </div>
 
       {isActive && (

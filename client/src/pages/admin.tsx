@@ -34,6 +34,7 @@ import {
   Loader2,
   MoreHorizontal,
   Eye,
+  Star,
   Ban,
   DollarSign,
   UserCheck,
@@ -176,6 +177,7 @@ function AdminLotteries({ adminId }: { adminId: string }) {
   const [lotteryPage, setLotteryPage] = useState(1);
   const [newLottery, setNewLottery] = useState({
     title: "",
+    subtitle: "",
     description: "",
     type: "random",
     ticketPrice: "10",
@@ -184,6 +186,7 @@ function AdminLotteries({ adminId }: { adminId: string }) {
     drawDate: "",
     currency: "USDT",
     prizePool: "0",
+    showOnDashboard: false,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -211,7 +214,7 @@ function AdminLotteries({ adminId }: { adminId: string }) {
       queryClient.invalidateQueries({ queryKey: ["/api/lotteries/latest-active"] });
       toast({ title: "Lottery created!" });
       setIsCreating(false);
-      setNewLottery({ title: "", description: "", type: "random", ticketPrice: "10", maxTickets: 100, numberOfWinners: 1, drawDate: "", currency: "USDT", prizePool: "0" });
+      setNewLottery({ title: "", subtitle: "", description: "", type: "random", ticketPrice: "10", maxTickets: 100, numberOfWinners: 1, drawDate: "", currency: "USDT", prizePool: "0", showOnDashboard: false });
     } catch (err: any) {
       toast({ title: "Failed to create", description: err.message, variant: "destructive" });
     } finally {
@@ -224,6 +227,7 @@ function AdminLotteries({ adminId }: { adminId: string }) {
       await apiRequest("PUT", `/api/admin/lotteries/${id}`, { status });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/lotteries"] });
       queryClient.invalidateQueries({ queryKey: ["/api/lotteries"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/lotteries/latest-active"] });
       toast({ title: `Status updated to ${status}` });
     } catch (err: any) {
       toast({ title: "Failed to update", description: err.message, variant: "destructive" });
@@ -309,9 +313,18 @@ function AdminLotteries({ adminId }: { adminId: string }) {
                   />
                 </div>
                 <div className="col-span-2 space-y-2">
+                  <Label>Subtitle</Label>
+                  <Input
+                    placeholder="Win big every week! Random ticket draw..."
+                    value={newLottery.subtitle}
+                    onChange={(e) => setNewLottery({ ...newLottery, subtitle: e.target.value })}
+                    data-testid="input-lottery-subtitle"
+                  />
+                </div>
+                <div className="col-span-2 space-y-2">
                   <Label>Description</Label>
                   <Textarea
-                    placeholder="Lottery description..."
+                    placeholder="Full lottery description..."
                     value={newLottery.description}
                     onChange={(e) => setNewLottery({ ...newLottery, description: e.target.value })}
                     rows={2}
@@ -381,6 +394,17 @@ function AdminLotteries({ adminId }: { adminId: string }) {
                     value={newLottery.drawDate}
                     onChange={(e) => setNewLottery({ ...newLottery, drawDate: e.target.value })}
                     data-testid="input-draw-date"
+                  />
+                </div>
+                <div className="col-span-2 flex items-center justify-between rounded-xl border border-border p-3">
+                  <div>
+                    <p className="text-sm font-semibold">Show on Dashboard</p>
+                    <p className="text-xs text-muted-foreground">Feature this lottery in the dashboard hero section</p>
+                  </div>
+                  <Switch
+                    checked={newLottery.showOnDashboard}
+                    onCheckedChange={(checked) => setNewLottery({ ...newLottery, showOnDashboard: checked })}
+                    data-testid="switch-show-on-dashboard"
                   />
                 </div>
               </div>
@@ -498,7 +522,11 @@ function AdminLotteries({ adminId }: { adminId: string }) {
                                 {lottery.status}
                               </Badge>
                               <Badge variant="outline" className="capitalize">{lottery.type}</Badge>
+                              {lottery.showOnDashboard && (
+                                <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-[9px]">Featured</Badge>
+                              )}
                             </div>
+                            {lottery.subtitle && <p className="text-xs text-foreground/70 font-medium mb-1">{lottery.subtitle}</p>}
                             <p className="text-xs text-muted-foreground mb-2">{lottery.description}</p>
                             <div className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
                               <span>Price: {parseFloat(lottery.ticketPrice).toFixed(2)} {lottery.currency}</span>
@@ -549,6 +577,24 @@ function AdminLotteries({ adminId }: { adminId: string }) {
                                 </Button>
                               </>
                             )}
+                            <Button
+                              size="sm"
+                              variant={lottery.showOnDashboard ? "default" : "outline"}
+                              className={lottery.showOnDashboard ? "bg-amber-500 hover:bg-amber-600" : ""}
+                              onClick={async () => {
+                                try {
+                                  await apiRequest("PUT", `/api/admin/lotteries/${lottery.id}`, { showOnDashboard: !lottery.showOnDashboard });
+                                  queryClient.invalidateQueries({ queryKey: ["/api/admin/lotteries"] });
+                                  queryClient.invalidateQueries({ queryKey: ["/api/lotteries/latest-active"] });
+                                  toast({ title: lottery.showOnDashboard ? "Removed from dashboard" : "Featured on dashboard" });
+                                } catch (err: any) {
+                                  toast({ title: "Failed", description: err.message, variant: "destructive" });
+                                }
+                              }}
+                              data-testid={`button-feature-${lottery.id}`}
+                            >
+                              <Star className={`w-3.5 h-3.5 ${lottery.showOnDashboard ? "fill-current" : ""}`} />
+                            </Button>
                             <Button
                               size="sm"
                               variant="ghost"

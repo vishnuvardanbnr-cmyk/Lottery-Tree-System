@@ -185,7 +185,7 @@ export default function DashboardPage() {
                 <h3 className="text-xl md:text-2xl font-black text-white mb-1" data-testid="text-latest-lottery-title">
                   {latestLottery.title}
                 </h3>
-                <p className="text-white/50 text-sm mb-5 line-clamp-1">{latestLottery.description}</p>
+                <p className="text-white/50 text-sm mb-5 line-clamp-1">{latestLottery.subtitle || latestLottery.description}</p>
 
                 {latestLottery.drawDate ? (
                   <CountdownTimer drawDate={latestLottery.drawDate as unknown as string} />

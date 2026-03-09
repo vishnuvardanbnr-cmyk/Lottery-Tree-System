@@ -81,8 +81,10 @@ export const lotteries = pgTable("lotteries", {
     .primaryKey()
     .default(sql`gen_random_uuid()`),
   title: varchar("title", { length: 255 }).notNull(),
+  subtitle: varchar("subtitle", { length: 500 }),
   description: text("description"),
   type: lotteryTypeEnum("type").notNull(),
+  showOnDashboard: boolean("show_on_dashboard").default(false).notNull(),
   status: lotteryStatusEnum("status").default("draft").notNull(),
   ticketPrice: decimal("ticket_price", { precision: 18, scale: 8 })
     .default("0")

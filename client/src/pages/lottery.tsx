@@ -36,6 +36,7 @@ export default function LotteryPage() {
               </div>
               <div className="min-w-0">
                 <h3 className="font-black text-sm text-foreground truncate">{lottery.title}</h3>
+                {lottery.subtitle && <p className="text-[11px] text-foreground/70 truncate font-semibold">{lottery.subtitle}</p>}
                 <p className="text-[11px] text-muted-foreground truncate font-medium">{lottery.description}</p>
               </div>
             </div>
