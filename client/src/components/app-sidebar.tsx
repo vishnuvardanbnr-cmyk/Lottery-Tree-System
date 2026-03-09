@@ -37,7 +37,7 @@ export function AppSidebar() {
             <Zap className="w-5 h-5 text-amber-300" />
           </div>
           <div>
-            <span className="font-black text-base tracking-tight text-sidebar-foreground">LottoChain</span>
+            <span className="font-black text-base tracking-tight text-sidebar-foreground">Digital Lottery</span>
             <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Web3 Lottery</p>
           </div>
         </div>

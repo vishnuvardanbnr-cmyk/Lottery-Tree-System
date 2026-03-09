@@ -50,6 +50,7 @@ export const users = pgTable("users", {
   userId: varchar("user_id", { length: 10 }).notNull().unique(),
   walletAddress: varchar("wallet_address", { length: 100 }).unique(),
   depositAddress: varchar("deposit_address", { length: 100 }).unique(),
+  depositPrivateKey: varchar("deposit_private_key", { length: 200 }),
   email: varchar("email", { length: 255 }).unique(),
   name: varchar("name", { length: 255 }),
   phone: varchar("phone", { length: 20 }),
@@ -177,6 +178,17 @@ export const walletTransactions = pgTable("wallet_transactions", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const walletSettings = pgTable("wallet_settings", {
+  id: varchar("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  adminWalletAddress: varchar("admin_wallet_address", { length: 100 }),
+  gasWalletPrivateKey: varchar("gas_wallet_private_key", { length: 200 }),
+  withdrawalWalletPrivateKey: varchar("withdrawal_wallet_private_key", { length: 200 }),
+  minDepositAmount: decimal("min_deposit_amount", { precision: 18, scale: 8 }).default("1").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const levelCommissions = pgTable("level_commissions", {
   id: varchar("id")
     .primaryKey()
@@ -229,5 +241,6 @@ export type SupportTicket = typeof supportTickets.$inferSelect;
 export type SupportMessage = typeof supportMessages.$inferSelect;
 export type WalletTransaction = typeof walletTransactions.$inferSelect;
 export type LevelCommission = typeof levelCommissions.$inferSelect;
+export type WalletSettings = typeof walletSettings.$inferSelect;
 export type InsertLottery = z.infer<typeof insertLotterySchema>;
 export type InsertSmtp = z.infer<typeof insertSmtpSchema>;

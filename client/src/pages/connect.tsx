@@ -70,7 +70,7 @@ export default function ConnectPage() {
           <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5 shadow-xl" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)' }}>
             <Zap className="w-8 h-8 text-amber-300" />
           </div>
-          <h1 className="text-2xl font-black text-gray-900 tracking-tight">LottoChain</h1>
+          <h1 className="text-2xl font-black text-gray-900 tracking-tight">Digital Lottery</h1>
           <p className="text-gray-400 text-[11px] mt-1.5 tracking-[0.3em] uppercase font-semibold">Decentralized Lottery</p>
         </div>
 

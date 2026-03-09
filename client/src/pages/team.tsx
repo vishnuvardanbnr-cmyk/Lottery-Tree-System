@@ -42,7 +42,7 @@ export default function TeamPage() {
 
   const copyReferralCode = () => { navigator.clipboard.writeText(user?.referralCode || ""); toast({ title: "Referral code copied!" }); };
   const shareOnWhatsApp = () => {
-    const message = encodeURIComponent(`Join LottoChain - the decentralized lottery platform! Use my referral code: ${user?.referralCode}\n\nSign up here: ${referralLink}`);
+    const message = encodeURIComponent(`Join Digital Lottery - the decentralized lottery platform! Use my referral code: ${user?.referralCode}\n\nSign up here: ${referralLink}`);
     window.open(`https://wa.me/?text=${message}`, "_blank");
   };
   const getMembersByLevel = (level: number) => tree.filter(item => item.level === level);

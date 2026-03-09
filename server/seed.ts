@@ -15,7 +15,7 @@ export async function seedDatabase() {
     // Create admin user
     const admin = await storage.createUser({
       email: "admin@lottochain.com",
-      name: "LottoChain Admin",
+      name: "Digital Lottery Admin",
       phone: "1234567890",
       countryCode: "+1",
       status: "active",

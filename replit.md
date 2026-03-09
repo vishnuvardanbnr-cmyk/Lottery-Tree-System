@@ -1,4 +1,4 @@
-# LottoChain - Web3 Lottery Platform
+# Digital Lottery - Web3 Lottery Platform
 
 ## Overview
 A professional web3 lottery platform with decentralized lottery management, referral system, wallet integration, and a comprehensive admin panel.
@@ -8,34 +8,35 @@ A professional web3 lottery platform with decentralized lottery management, refe
 - **Backend**: Express.js + Node.js 
 - **Database**: PostgreSQL via Drizzle ORM
 - **Auth**: Email OTP only (with SMTP or fallback 000000)
+- **Blockchain**: ethers.js for BEP20 USDT on BSC
 
 ## Key Features
 - Email OTP login only (no wallet/MetaMask)
-- Unique USDT BEP20 deposit address per user
+- Unique USDT BEP20 deposit address per user with auto-transfer to admin wallet
 - Referral code passed via ?ref= query param on connect page
 - Profile setup (name, phone with country code, email)
 - 10-level referral tree system with commission tracking
 - Two lottery types: Random ticket (system generates 3-digit number 100-999) and Custom ticket (user chooses 100-999)
 - Multiple winners per lottery (admin selects numberOfWinners + drawDate when creating)
 - Level commission system: admin sets L1-L10 commission % on ticket purchases, auto-distributed to upline
-- Admin panel with full control (create/manage lotteries, users, support, SMTP, level commissions, credit/debit balance, view-as-user impersonation)
+- Admin panel with full control (create/manage lotteries, users, support, SMTP, wallet settings, level commissions, credit/debit balance, view-as-user impersonation)
 - Admin can preset winner, add bot tickets to fill draws
 - Dashboard displays latest active lottery with countdown timer to draw date
 - Team page: Direct Sponsors tab + Level-wise Team View (accordion) + WhatsApp share
 - Support ticket system with real-time messaging
-- Wallet transaction history
+- Wallet page: professional deposit/withdraw dialogs, QR code, check deposit button, transaction history with filters
 
 ## Pages
 - `/` - Connect page (email OTP login, supports ?ref= for referral code)
 - `/profile-setup` - Profile setup
 - `/dashboard` - Main dashboard
 - `/team` - 10-level referral tree
-- `/wallet` - Balance + transaction history  
+- `/wallet` - Balance + deposit/withdraw + transaction history  
 - `/lottery` - Browse and buy lottery tickets
 - `/lottery/:id` - Lottery detail + ticket purchase
 - `/support` - Support tickets
 - `/profile` - User profile
-- `/admin` - Admin panel (users, lotteries, support, SMTP)
+- `/admin` - Admin panel (users, lotteries, support, wallet settings, SMTP, commissions)
 
 ## Default Admin Account
 - Email: admin@lottochain.com
@@ -49,6 +50,7 @@ A professional web3 lottery platform with decentralized lottery management, refe
 - `lottery_tickets` - Purchased tickets
 - `otp_codes` - Email OTP codes
 - `smtp_settings` - SMTP email configuration
+- `wallet_settings` - Admin wallet address, gas/withdrawal private keys, min deposit
 - `support_tickets` - Support tickets
 - `support_messages` - Support ticket messages
 - `wallet_transactions` - Balance history (types: credit, debit, prize, purchase, commission)
@@ -84,9 +86,21 @@ A professional web3 lottery platform with decentralized lottery management, refe
 - Radius: `--radius: .75rem`, rounded-2xl cards, rounded-xl inputs/buttons
 - Dialog centering: `sm:max-w-[400px]` on DialogContent, NO `mx-4` — Radix handles `fixed left-[50%] top-[50%] translate`
 - `fontVariantNumeric: 'tabular-nums'` on numeric displays
+- Surface pattern: `bg-white rounded-2xl border border-border/60 shadow-sm`
+
+## Blockchain Integration
+- BEP20 service: `server/bep20.ts` — BSC mainnet, USDT contract `0x55d398326f99059fF775485246999027B3197955`
+- Each user gets unique deposit address; deposits auto-transfer to admin wallet
+- QR code display via `qrcode.react`
+- Deposit flow: user sends USDT → clicks "Check Deposit" → balance checked → auto-transfer to admin → credited
+- Withdrawal flow: user enters amount + address → USDT sent from withdrawal wallet
+- Admin configures wallet settings (admin address, gas key, withdrawal key, min deposit) in admin panel
 
 ## Development Notes
 - User ID header `x-user-id` is used for authentication
 - Admin auth via `x-user-id` + DB check for `isAdmin: true`
 - OTP fallback: if no SMTP configured, code is always `000000`
 - Wallet addresses are stored lowercase
+- Admin view-as-user: stores original admin ID in `lc_admin_original_id`, swaps `lc_user_id`
+- `paginateItems(items, perPage)` is a PURE UTILITY, not a hook
+- Featured lotteries: endpoint `/api/lotteries/latest-active` returns array; only starred ones returned

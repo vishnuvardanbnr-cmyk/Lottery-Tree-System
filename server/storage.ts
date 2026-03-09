@@ -12,6 +12,7 @@ import {
   type WalletTransaction,
   type Referral,
   type LevelCommission,
+  type WalletSettings,
   users,
   lotteries,
   lotteryTickets,
@@ -22,6 +23,7 @@ import {
   walletTransactions,
   referrals,
   levelCommissions,
+  walletSettings,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, lt, gte } from "drizzle-orm";
@@ -84,6 +86,9 @@ export interface IStorage {
   addTransaction(userId: string, amount: string, type: string, description: string, reference?: string): Promise<WalletTransaction>;
   updateBalance(userId: string, amount: string, isCredit: boolean): Promise<void>;
 
+  getWalletSettings(): Promise<WalletSettings | undefined>;
+  saveWalletSettings(data: Partial<WalletSettings>): Promise<WalletSettings>;
+
   getAdminStats(): Promise<{
     totalUsers: number;
     activeUsers: number;
@@ -112,9 +117,10 @@ function generateReferralCode(): string {
   return result;
 }
 
-function generateDepositAddress(): string {
-  const bytes = crypto.randomBytes(20);
-  return "0x" + bytes.toString("hex");
+function generateDepositWallet(): { address: string; privateKey: string } {
+  const { ethers } = require("ethers") as typeof import("ethers");
+  const wallet = ethers.Wallet.createRandom();
+  return { address: wallet.address.toLowerCase(), privateKey: wallet.privateKey };
 }
 
 export class DatabaseStorage implements IStorage {
@@ -155,7 +161,7 @@ export class DatabaseStorage implements IStorage {
   async createUser(userData: Partial<InsertUser>): Promise<User> {
     let userId = generateUserId();
     let referralCode = generateReferralCode();
-    let depositAddress = generateDepositAddress();
+    const depositWallet = generateDepositWallet();
 
     while (await this.getUserByUserId(userId)) {
       userId = generateUserId();
@@ -170,7 +176,8 @@ export class DatabaseStorage implements IStorage {
         ...userData,
         userId,
         referralCode,
-        depositAddress,
+        depositAddress: depositWallet.address,
+        depositPrivateKey: depositWallet.privateKey,
         walletAddress: userData.walletAddress?.toLowerCase(),
         email: userData.email?.toLowerCase(),
       } as any)
@@ -862,6 +869,29 @@ export class DatabaseStorage implements IStorage {
       totalTicketsSold: Number(totalTicketsSold),
       totalPrizePool: totalPrizePool || "0",
     };
+  }
+
+  async getWalletSettings(): Promise<WalletSettings | undefined> {
+    const [settings] = await db
+      .select()
+      .from(walletSettings)
+      .orderBy(desc(walletSettings.updatedAt))
+      .limit(1);
+    return settings;
+  }
+
+  async saveWalletSettings(data: Partial<WalletSettings>): Promise<WalletSettings> {
+    const existing = await this.getWalletSettings();
+    if (existing) {
+      const [result] = await db
+        .update(walletSettings)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(walletSettings.id, existing.id))
+        .returning();
+      return result;
+    }
+    const [result] = await db.insert(walletSettings).values(data as any).returning();
+    return result;
   }
 }
 

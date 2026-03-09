@@ -99,7 +99,7 @@ function AppContent() {
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)', boxShadow: '0 2px 8px rgba(185,28,28,0.3)' }}>
                   <Zap className="w-3.5 h-3.5 text-amber-300" />
                 </div>
-                <span className="font-black text-sm tracking-tight text-foreground">LottoChain</span>
+                <span className="font-black text-sm tracking-tight text-foreground">Digital Lottery</span>
               </div>
               <div className="flex-1" />
               <Link href="/profile">

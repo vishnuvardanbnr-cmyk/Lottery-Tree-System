@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -44,6 +44,7 @@ import {
   Save,
   ArrowUpRight,
   LogIn,
+  Wallet,
 } from "lucide-react";
 import { useLocation } from "wouter";
 
@@ -99,6 +100,10 @@ export default function AdminPage() {
               <Percent className="w-3.5 h-3.5 mr-1.5" />
               Commissions
             </TabsTrigger>
+            <TabsTrigger value="wallet-settings" className="text-xs md:text-sm px-3">
+              <Wallet className="w-3.5 h-3.5 mr-1.5" />
+              Wallet
+            </TabsTrigger>
             <TabsTrigger value="smtp" className="text-xs md:text-sm px-3">
               <Mail className="w-3.5 h-3.5 mr-1.5" />
               SMTP
@@ -117,6 +122,9 @@ export default function AdminPage() {
         </TabsContent>
         <TabsContent value="commissions" className="mt-4 md:mt-6">
           <AdminCommissions />
+        </TabsContent>
+        <TabsContent value="wallet-settings" className="mt-4 md:mt-6">
+          <AdminWalletSettings />
         </TabsContent>
         <TabsContent value="smtp" className="mt-4 md:mt-6">
           <AdminSmtp />
@@ -1119,6 +1127,120 @@ function AdminSupport({ adminId }: { adminId: string }) {
   );
 }
 
+function AdminWalletSettings() {
+  const { toast } = useToast();
+  const [isSaving, setIsSaving] = useState(false);
+  const [adminWalletAddress, setAdminWalletAddress] = useState("");
+  const [gasWalletPrivateKey, setGasWalletPrivateKey] = useState("");
+  const [withdrawalWalletPrivateKey, setWithdrawalWalletPrivateKey] = useState("");
+  const [minDepositAmount, setMinDepositAmount] = useState("1");
+
+  const { data: settings, isLoading } = useQuery<any>({
+    queryKey: ["/api/admin/wallet-settings"],
+  });
+
+  useEffect(() => {
+    if (settings) {
+      setAdminWalletAddress(settings.adminWalletAddress || "");
+      setGasWalletPrivateKey(settings.gasWalletPrivateKey || "");
+      setWithdrawalWalletPrivateKey(settings.withdrawalWalletPrivateKey || "");
+      setMinDepositAmount(settings.minDepositAmount || "1");
+    }
+  }, [settings]);
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await apiRequest("POST", "/api/admin/wallet-settings", {
+        adminWalletAddress,
+        gasWalletPrivateKey: gasWalletPrivateKey.startsWith("••••") ? gasWalletPrivateKey : gasWalletPrivateKey,
+        withdrawalWalletPrivateKey: withdrawalWalletPrivateKey.startsWith("••••") ? withdrawalWalletPrivateKey : withdrawalWalletPrivateKey,
+        minDepositAmount,
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/wallet-settings"] });
+      toast({ title: "Wallet settings saved" });
+    } catch (err: any) {
+      toast({ title: "Failed to save", description: err.message, variant: "destructive" });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading) return <div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-12 rounded-xl" />)}</div>;
+
+  const currentAdminAddr = settings?.adminWalletAddress || adminWalletAddress;
+  const currentGas = settings?.gasWalletPrivateKey || gasWalletPrivateKey;
+  const currentWithdrawal = settings?.withdrawalWalletPrivateKey || withdrawalWalletPrivateKey;
+  const currentMin = settings?.minDepositAmount || minDepositAmount;
+
+  return (
+    <div className="bg-white rounded-2xl border border-border/60 shadow-sm p-5 md:p-6 space-y-5">
+      <div>
+        <h3 className="font-bold text-lg">Blockchain Wallet Settings</h3>
+        <p className="text-sm text-muted-foreground mt-1">Configure BEP20 USDT deposit and withdrawal wallets</p>
+      </div>
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Admin Wallet Address (Receives Deposits)</Label>
+          <Input
+            defaultValue={currentAdminAddr}
+            onChange={(e) => setAdminWalletAddress(e.target.value)}
+            placeholder="0x..."
+            className="font-mono text-sm h-11 rounded-xl"
+            data-testid="input-admin-wallet"
+          />
+          <p className="text-[10px] text-muted-foreground">All user deposits are auto-transferred to this address</p>
+        </div>
+        <div className="space-y-2">
+          <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Gas Wallet Private Key</Label>
+          <Input
+            defaultValue={currentGas}
+            onChange={(e) => setGasWalletPrivateKey(e.target.value)}
+            placeholder="Private key for gas fees..."
+            type="password"
+            className="font-mono text-sm h-11 rounded-xl"
+            data-testid="input-gas-wallet-key"
+          />
+          <p className="text-[10px] text-muted-foreground">Wallet that pays BNB gas fees for transferring deposits to admin wallet</p>
+        </div>
+        <div className="space-y-2">
+          <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Withdrawal Wallet Private Key</Label>
+          <Input
+            defaultValue={currentWithdrawal}
+            onChange={(e) => setWithdrawalWalletPrivateKey(e.target.value)}
+            placeholder="Private key for withdrawals..."
+            type="password"
+            className="font-mono text-sm h-11 rounded-xl"
+            data-testid="input-withdrawal-wallet-key"
+          />
+          <p className="text-[10px] text-muted-foreground">Wallet that sends USDT for user withdrawal requests</p>
+        </div>
+        <div className="space-y-2">
+          <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Minimum Deposit Amount (USDT)</Label>
+          <Input
+            defaultValue={currentMin}
+            onChange={(e) => setMinDepositAmount(e.target.value)}
+            type="number"
+            min="0.01"
+            step="0.01"
+            className="font-mono text-sm h-11 rounded-xl w-48"
+            data-testid="input-min-deposit"
+          />
+        </div>
+      </div>
+      <Button
+        onClick={handleSave}
+        disabled={isSaving}
+        className="h-11 rounded-xl gap-2"
+        data-testid="button-save-wallet-settings"
+      >
+        {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+        Save Wallet Settings
+      </Button>
+    </div>
+  );
+}
+
 function AdminSmtp() {
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
@@ -1133,7 +1255,7 @@ function AdminSmtp() {
     username: settings?.username || "",
     password: settings?.password || "",
     fromEmail: settings?.fromEmail || "",
-    fromName: settings?.fromName || "LottoChain",
+    fromName: settings?.fromName || "Digital Lottery",
     secure: settings?.secure || false,
     enabled: settings?.enabled !== false,
   });
@@ -1215,7 +1337,7 @@ function AdminSmtp() {
             <div className="space-y-2">
               <Label>From Email</Label>
               <Input
-                placeholder="noreply@lottochain.com"
+                placeholder="noreply@digitallottery.com"
                 value={form.fromEmail}
                 onChange={(e) => setForm({ ...form, fromEmail: e.target.value })}
                 data-testid="input-smtp-from-email"

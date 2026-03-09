@@ -2,7 +2,14 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { sendOtpEmail } from "./email";
+import { checkUsdtBalance, transferUsdtToAdmin, processWithdrawal } from "./bep20";
 import { z } from "zod";
+import type { User } from "@shared/schema";
+
+function sanitizeUser(user: User): Omit<User, 'depositPrivateKey'> {
+  const { depositPrivateKey, ...safe } = user;
+  return safe;
+}
 
 function requireAuth(req: Request, res: Response): string | null {
   const userId = req.headers["x-user-id"] as string;
@@ -65,10 +72,10 @@ export async function registerRoutes(
         if (referredBy) {
           await buildReferralChain(user.id, referredBy);
         }
-        return res.json({ user, isNew: true });
+        return res.json({ user: sanitizeUser(user), isNew: true });
       }
 
-      res.json({ user, isNew: false });
+      res.json({ user: sanitizeUser(user), isNew: false });
     } catch (err: any) {
       res.status(500).json({ message: err.message });
     }
@@ -90,7 +97,7 @@ export async function registerRoutes(
       if (!userId) return;
       const user = await storage.getUser(userId);
       if (!user) return res.status(404).json({ message: "User not found" });
-      res.json(user);
+      res.json(sanitizeUser(user));
     } catch (err: any) {
       res.status(500).json({ message: err.message });
     }
@@ -118,7 +125,7 @@ export async function registerRoutes(
         status: "active",
       });
 
-      res.json(user);
+      res.json(sanitizeUser(user));
     } catch (err: any) {
       res.status(500).json({ message: err.message });
     }
@@ -143,6 +150,138 @@ export async function registerRoutes(
       if (!userId) return;
       const transactions = await storage.getWalletTransactions(userId);
       res.json(transactions);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
+  });
+
+  app.post("/api/users/wallet/check-deposit", async (req, res) => {
+    try {
+      const userId = requireAuth(req, res);
+      if (!userId) return;
+      const user = await storage.getUser(userId);
+      if (!user || !user.depositAddress) {
+        return res.status(400).json({ message: "No deposit address assigned" });
+      }
+      const settings = await storage.getWalletSettings();
+      if (!settings?.adminWalletAddress || !settings?.gasWalletPrivateKey) {
+        return res.status(400).json({ message: "Wallet settings not configured. Contact admin." });
+      }
+
+      const balance = await checkUsdtBalance(user.depositAddress);
+      const balanceNum = parseFloat(balance);
+      const minDeposit = parseFloat(settings.minDepositAmount || "1");
+
+      if (balanceNum < minDeposit) {
+        return res.json({ balance: balanceNum.toFixed(4), status: "insufficient", message: `Balance ${balanceNum.toFixed(4)} USDT is below minimum ${minDeposit} USDT` });
+      }
+
+      res.json({ balance: balanceNum.toFixed(4), status: "found", message: `Found ${balanceNum.toFixed(4)} USDT. Processing deposit...` });
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
+  });
+
+  app.post("/api/users/wallet/process-deposit", async (req, res) => {
+    try {
+      const userId = requireAuth(req, res);
+      if (!userId) return;
+      const user = await storage.getUser(userId);
+      if (!user || !user.depositAddress) {
+        return res.status(400).json({ message: "No deposit address assigned" });
+      }
+      const settings = await storage.getWalletSettings();
+      if (!settings?.adminWalletAddress || !settings?.gasWalletPrivateKey) {
+        return res.status(400).json({ message: "Wallet settings not configured" });
+      }
+
+      const balance = await checkUsdtBalance(user.depositAddress);
+      const balanceNum = parseFloat(balance);
+      const minDeposit = parseFloat(settings.minDepositAmount || "1");
+
+      if (balanceNum < minDeposit) {
+        return res.status(400).json({ message: `Insufficient balance: ${balanceNum.toFixed(4)} USDT` });
+      }
+
+      const depositAmount = balanceNum.toFixed(4);
+
+      let txHash = "manual";
+      if (user.depositPrivateKey) {
+        try {
+          const result = await transferUsdtToAdmin(
+            user.depositPrivateKey,
+            settings.adminWalletAddress,
+            depositAmount,
+            settings.gasWalletPrivateKey
+          );
+          txHash = result.txHash;
+        } catch (transferErr: any) {
+          return res.status(500).json({ message: `Transfer failed: ${transferErr.message}` });
+        }
+      }
+
+      await storage.updateBalance(user.id, depositAmount, true);
+      await storage.addTransaction(user.id, depositAmount, "credit", `Deposit from ${user.depositAddress}`, txHash);
+
+      res.json({ 
+        success: true, 
+        amount: depositAmount, 
+        txHash,
+        message: `Successfully deposited ${depositAmount} USDT`,
+      });
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
+  });
+
+  app.post("/api/users/wallet/withdraw", async (req, res) => {
+    try {
+      const userId = requireAuth(req, res);
+      if (!userId) return;
+      const { amount, walletAddress } = req.body;
+
+      if (!amount || !walletAddress) {
+        return res.status(400).json({ message: "Amount and wallet address required" });
+      }
+
+      const parsedAmount = parseFloat(amount);
+      if (isNaN(parsedAmount) || parsedAmount <= 0) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ message: "User not found" });
+
+      if (parseFloat(user.walletBalance) < parsedAmount) {
+        return res.status(400).json({ message: "Insufficient balance" });
+      }
+
+      const settings = await storage.getWalletSettings();
+      if (!settings?.withdrawalWalletPrivateKey) {
+        return res.status(400).json({ message: "Withdrawal not configured. Contact admin." });
+      }
+
+      let txHash = "pending";
+      try {
+        const result = await processWithdrawal(
+          settings.withdrawalWalletPrivateKey,
+          walletAddress,
+          String(parsedAmount)
+        );
+        txHash = result.txHash;
+      } catch (withdrawErr: any) {
+        return res.status(500).json({ message: `Withdrawal failed: ${withdrawErr.message}` });
+      }
+
+      await storage.updateBalance(user.id, String(parsedAmount), false);
+      await storage.addTransaction(user.id, String(parsedAmount), "debit", `Withdrawal to ${walletAddress}`, txHash);
+
+      res.json({ 
+        success: true, 
+        amount: String(parsedAmount), 
+        txHash,
+        message: `Successfully withdrawn ${parsedAmount.toFixed(4)} USDT`,
+      });
     } catch (err: any) {
       res.status(500).json({ message: err.message });
     }
@@ -519,6 +658,49 @@ export async function registerRoutes(
       if (!(await requireAdmin(req, res))) return;
       const settings = await storage.saveSmtpSettings(req.body);
       res.json(settings);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
+  });
+
+  app.get("/api/admin/wallet-settings", async (req, res) => {
+    try {
+      if (!(await requireAdmin(req, res))) return;
+      const settings = await storage.getWalletSettings();
+      if (settings) {
+        const masked = {
+          ...settings,
+          gasWalletPrivateKey: settings.gasWalletPrivateKey ? "••••" + settings.gasWalletPrivateKey.slice(-6) : null,
+          withdrawalWalletPrivateKey: settings.withdrawalWalletPrivateKey ? "••••" + settings.withdrawalWalletPrivateKey.slice(-6) : null,
+        };
+        return res.json(masked);
+      }
+      res.json(null);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
+  });
+
+  app.post("/api/admin/wallet-settings", async (req, res) => {
+    try {
+      if (!(await requireAdmin(req, res))) return;
+      const { adminWalletAddress, gasWalletPrivateKey, withdrawalWalletPrivateKey, minDepositAmount } = req.body;
+      const data: any = {};
+      if (adminWalletAddress !== undefined) data.adminWalletAddress = adminWalletAddress;
+      if (gasWalletPrivateKey && gasWalletPrivateKey !== "••••" && !gasWalletPrivateKey.startsWith("••••")) {
+        data.gasWalletPrivateKey = gasWalletPrivateKey;
+      }
+      if (withdrawalWalletPrivateKey && withdrawalWalletPrivateKey !== "••••" && !withdrawalWalletPrivateKey.startsWith("••••")) {
+        data.withdrawalWalletPrivateKey = withdrawalWalletPrivateKey;
+      }
+      if (minDepositAmount) data.minDepositAmount = minDepositAmount;
+      const settings = await storage.saveWalletSettings(data);
+      const masked = {
+        ...settings,
+        gasWalletPrivateKey: settings.gasWalletPrivateKey ? "••••" + settings.gasWalletPrivateKey.slice(-6) : null,
+        withdrawalWalletPrivateKey: settings.withdrawalWalletPrivateKey ? "••••" + settings.withdrawalWalletPrivateKey.slice(-6) : null,
+      };
+      res.json(masked);
     } catch (err: any) {
       res.status(500).json({ message: err.message });
     }

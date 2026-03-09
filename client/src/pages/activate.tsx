@@ -48,7 +48,7 @@ export default function ActivatePage() {
             <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
               <Zap className="w-4.5 h-4.5 text-white" />
             </div>
-            <span className="text-lg font-bold text-white tracking-tight">LottoChain</span>
+            <span className="text-lg font-bold text-white tracking-tight">Digital Lottery</span>
           </div>
           <h1 className="text-2xl font-bold text-white">Activate Account</h1>
           <p className="text-white/60 text-sm mt-1">Join the community with a referral code</p>
@@ -61,7 +61,7 @@ export default function ActivatePage() {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-orange-700 flex items-center justify-center">
               <Zap className="w-6 h-6 text-white" />
             </div>
-            <span className="text-2xl font-bold">LottoChain</span>
+            <span className="text-2xl font-bold">Digital Lottery</span>
           </div>
 
           <Card>
