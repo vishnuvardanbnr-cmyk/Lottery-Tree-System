@@ -233,8 +233,10 @@ export async function registerRoutes(
 
       const ticket = await storage.purchaseTicket(lottery.id, userId, finalTicketNumber);
 
-      const currentPrize = parseFloat(lottery.prizePool) + parseFloat(lottery.ticketPrice);
-      await storage.updateLottery(lottery.id, { prizePool: currentPrize.toString() });
+      const totalCommissionPaid = await storage.distributeLevelCommissions(userId, lottery.ticketPrice, lottery.title);
+      const netToPrizePool = parseFloat(lottery.ticketPrice) - totalCommissionPaid;
+      const currentPrize = parseFloat(lottery.prizePool) + netToPrizePool;
+      await storage.updateLottery(lottery.id, { prizePool: currentPrize.toFixed(8) });
 
       res.json({ ticket, ticketNumber: finalTicketNumber });
     } catch (err: any) {
@@ -484,6 +486,37 @@ export async function registerRoutes(
       if (!(await requireAdmin(req, res))) return;
       const settings = await storage.saveSmtpSettings(req.body);
       res.json(settings);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
+  });
+
+  app.get("/api/admin/level-commissions", async (req, res) => {
+    try {
+      if (!(await requireAdmin(req, res))) return;
+      const commissions = await storage.getLevelCommissions();
+      res.json(commissions);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
+  });
+
+  app.put("/api/admin/level-commissions", async (req, res) => {
+    try {
+      if (!(await requireAdmin(req, res))) return;
+      const { commissions } = req.body;
+      if (!Array.isArray(commissions)) {
+        return res.status(400).json({ message: "Commissions array required" });
+      }
+      const results = [];
+      for (const c of commissions) {
+        if (c.level < 1 || c.level > 10) continue;
+        const pct = parseFloat(c.percentage);
+        if (isNaN(pct) || pct < 0 || pct > 100) continue;
+        const result = await storage.updateLevelCommission(c.level, pct.toFixed(2));
+        results.push(result);
+      }
+      res.json(results);
     } catch (err: any) {
       res.status(500).json({ message: err.message });
     }

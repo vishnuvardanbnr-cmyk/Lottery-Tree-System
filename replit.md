@@ -15,9 +15,10 @@ A professional web3 lottery platform with decentralized lottery management, refe
 - Referral code passed via ?ref= query param on connect page
 - Profile setup (name, phone with country code, email)
 - 10-level referral tree system with commission tracking
-- Two lottery types: Random ticket (system generates 6-digit number) and Custom ticket (user chooses)
+- Two lottery types: Random ticket (system generates 3-digit number 100-999) and Custom ticket (user chooses 100-999)
 - Multiple winners per lottery (admin selects numberOfWinners + drawDate when creating)
-- Admin panel with full control (create/manage lotteries, users, support, SMTP)
+- Level commission system: admin sets L1-L10 commission % on ticket purchases, auto-distributed to upline
+- Admin panel with full control (create/manage lotteries, users, support, SMTP, level commissions)
 - Admin can preset winner, add bot tickets to fill draws
 - Dashboard displays latest active lottery with countdown timer to draw date
 - Team page: Direct Sponsors tab + Level-wise Team View (accordion) + WhatsApp share
@@ -50,7 +51,8 @@ A professional web3 lottery platform with decentralized lottery management, refe
 - `smtp_settings` - SMTP email configuration
 - `support_tickets` - Support tickets
 - `support_messages` - Support ticket messages
-- `wallet_transactions` - Balance history
+- `wallet_transactions` - Balance history (types: credit, debit, prize, purchase, commission)
+- `level_commissions` - Admin-configured L1-L10 commission percentages
 
 ## Environment Variables
 - `DATABASE_URL` - PostgreSQL connection string (auto-provisioned)

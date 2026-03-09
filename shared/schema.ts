@@ -35,6 +35,7 @@ export const transactionTypeEnum = pgEnum("transaction_type", [
   "debit",
   "prize",
   "purchase",
+  "commission",
 ]);
 export const supportStatusEnum = pgEnum("support_status", [
   "open",
@@ -174,6 +175,15 @@ export const walletTransactions = pgTable("wallet_transactions", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const levelCommissions = pgTable("level_commissions", {
+  id: varchar("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  level: integer("level").notNull().unique(),
+  percentage: decimal("percentage", { precision: 5, scale: 2 }).default("0").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
@@ -216,5 +226,6 @@ export type SmtpSettings = typeof smtpSettings.$inferSelect;
 export type SupportTicket = typeof supportTickets.$inferSelect;
 export type SupportMessage = typeof supportMessages.$inferSelect;
 export type WalletTransaction = typeof walletTransactions.$inferSelect;
+export type LevelCommission = typeof levelCommissions.$inferSelect;
 export type InsertLottery = z.infer<typeof insertLotterySchema>;
 export type InsertSmtp = z.infer<typeof insertSmtpSchema>;

@@ -11,6 +11,7 @@ import {
   type SupportMessage,
   type WalletTransaction,
   type Referral,
+  type LevelCommission,
   users,
   lotteries,
   lotteryTickets,
@@ -20,6 +21,7 @@ import {
   supportMessages,
   walletTransactions,
   referrals,
+  levelCommissions,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, lt, gte } from "drizzle-orm";
@@ -73,6 +75,10 @@ export interface IStorage {
   updateSupportTicket(id: string, status: string): Promise<SupportTicket>;
   getSupportMessages(ticketId: string): Promise<(SupportMessage & { user: User })[]>;
   addSupportMessage(ticketId: string, userId: string, message: string, isAdmin?: boolean): Promise<SupportMessage>;
+
+  getLevelCommissions(): Promise<LevelCommission[]>;
+  updateLevelCommission(level: number, percentage: string): Promise<LevelCommission>;
+  distributeLevelCommissions(buyerId: string, ticketPrice: string, lotteryTitle: string): Promise<number>;
 
   getWalletTransactions(userId: string): Promise<WalletTransaction[]>;
   addTransaction(userId: string, amount: string, type: string, description: string, reference?: string): Promise<WalletTransaction>;
@@ -268,7 +274,19 @@ export class DatabaseStorage implements IStorage {
         .select({ count: sql<number>`count(*)` })
         .from(referrals)
         .where(and(eq(referrals.userId, userId), eq(referrals.level, level)));
-      stats.push({ level, count: Number(count), earnings: "0" });
+
+      const [{ totalEarnings }] = await db
+        .select({ totalEarnings: sql<string>`coalesce(sum(${walletTransactions.amount}), '0')` })
+        .from(walletTransactions)
+        .where(
+          and(
+            eq(walletTransactions.userId, userId),
+            eq(walletTransactions.type, "commission"),
+            sql`${walletTransactions.description} like ${"L" + level + " commission%"}`
+          )
+        );
+
+      stats.push({ level, count: Number(count), earnings: totalEarnings || "0" });
     }
     return stats;
   }
@@ -681,6 +699,78 @@ export class DatabaseStorage implements IStorage {
       .where(eq(supportTickets.id, ticketId));
 
     return msg;
+  }
+
+  async getLevelCommissions(): Promise<LevelCommission[]> {
+    return db
+      .select()
+      .from(levelCommissions)
+      .orderBy(levelCommissions.level);
+  }
+
+  async updateLevelCommission(level: number, percentage: string): Promise<LevelCommission> {
+    const [existing] = await db
+      .select()
+      .from(levelCommissions)
+      .where(eq(levelCommissions.level, level));
+
+    if (existing) {
+      const [result] = await db
+        .update(levelCommissions)
+        .set({ percentage, updatedAt: new Date() })
+        .where(eq(levelCommissions.level, level))
+        .returning();
+      return result;
+    }
+
+    const [result] = await db
+      .insert(levelCommissions)
+      .values({ level, percentage })
+      .returning();
+    return result;
+  }
+
+  async distributeLevelCommissions(buyerId: string, ticketPrice: string, lotteryTitle: string): Promise<number> {
+    const commissions = await this.getLevelCommissions();
+    const buyer = await this.getUser(buyerId);
+    if (!buyer || !buyer.referredBy) return 0;
+
+    let currentUplineId: string | null = buyer.referredBy;
+    let totalPaid = 0;
+
+    for (let level = 1; level <= 10; level++) {
+      if (!currentUplineId) break;
+
+      const commission = commissions.find(c => c.level === level);
+      const pct = parseFloat(commission?.percentage || "0");
+      if (pct <= 0) {
+        const upline = await this.getUser(currentUplineId);
+        currentUplineId = upline?.referredBy || null;
+        continue;
+      }
+
+      const amount = ((parseFloat(ticketPrice) * pct) / 100).toFixed(8);
+      if (parseFloat(amount) <= 0) {
+        const upline = await this.getUser(currentUplineId);
+        currentUplineId = upline?.referredBy || null;
+        continue;
+      }
+
+      await this.updateBalance(currentUplineId, amount, true);
+      await this.addTransaction(
+        currentUplineId,
+        amount,
+        "commission",
+        `L${level} commission from ${lotteryTitle}`,
+        buyerId
+      );
+      totalPaid += parseFloat(amount);
+
+      const upline = await this.getUser(currentUplineId);
+      currentUplineId = upline?.referredBy || null;
+    }
+
+    return totalPaid;
   }
 
   async getWalletTransactions(userId: string): Promise<WalletTransaction[]> {

@@ -38,6 +38,8 @@ import {
   UserCheck,
   ChevronRight,
   Send,
+  Percent,
+  Save,
 } from "lucide-react";
 import { useLocation } from "wouter";
 
@@ -89,6 +91,10 @@ export default function AdminPage() {
               <HeadphonesIcon className="w-3.5 h-3.5 mr-1.5" />
               Support
             </TabsTrigger>
+            <TabsTrigger value="commissions" className="text-xs md:text-sm px-3">
+              <Percent className="w-3.5 h-3.5 mr-1.5" />
+              Commissions
+            </TabsTrigger>
             <TabsTrigger value="smtp" className="text-xs md:text-sm px-3">
               <Mail className="w-3.5 h-3.5 mr-1.5" />
               SMTP
@@ -104,6 +110,9 @@ export default function AdminPage() {
         </TabsContent>
         <TabsContent value="support" className="mt-4 md:mt-6">
           <AdminSupport adminId={user.id} />
+        </TabsContent>
+        <TabsContent value="commissions" className="mt-4 md:mt-6">
+          <AdminCommissions />
         </TabsContent>
         <TabsContent value="smtp" className="mt-4 md:mt-6">
           <AdminSmtp />
@@ -1066,6 +1075,112 @@ function AdminSmtp() {
             {isSaving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
             {isSaving ? "Saving..." : "Save SMTP Settings"}
           </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function AdminCommissions() {
+  const { toast } = useToast();
+  const [levels, setLevels] = useState<{ level: number; percentage: string }[]>(
+    Array.from({ length: 10 }, (_, i) => ({ level: i + 1, percentage: "0" }))
+  );
+  const [isSaving, setIsSaving] = useState(false);
+  const [initialized, setInitialized] = useState(false);
+
+  const { data: commissions, isLoading } = useQuery<{ level: number; percentage: string }[]>({
+    queryKey: ["/api/admin/level-commissions"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/level-commissions", {
+        headers: { "x-user-id": localStorage.getItem("lc_user_id") || "" },
+      });
+      return res.json();
+    },
+    refetchOnWindowFocus: false,
+  });
+
+  if (commissions && commissions.length > 0 && !initialized) {
+    setInitialized(true);
+    setLevels(
+      Array.from({ length: 10 }, (_, i) => {
+        const found = commissions.find((c) => c.level === i + 1);
+        return { level: i + 1, percentage: found?.percentage || "0" };
+      })
+    );
+  }
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await apiRequest("PUT", "/api/admin/level-commissions", { commissions: levels });
+      toast({ title: "Commission rates saved" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/level-commissions"] });
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const totalPercentage = levels.reduce((sum, l) => sum + parseFloat(l.percentage || "0"), 0);
+
+  if (isLoading) {
+    return <div className="space-y-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-lg font-semibold">Level Commissions</h2>
+        <p className="text-sm text-muted-foreground">
+          Set the commission percentage for each referral level (L1-L10). When a ticket is purchased,
+          these percentages of the ticket price are distributed to the buyer's upline chain.
+        </p>
+      </div>
+
+      <Card>
+        <CardContent className="p-5 space-y-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            {levels.map((l, idx) => (
+              <div key={l.level} className="space-y-1.5">
+                <Label className="text-xs font-medium">Level {l.level}</Label>
+                <div className="relative">
+                  <Input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value={l.percentage}
+                    onChange={(e) => {
+                      const updated = [...levels];
+                      updated[idx] = { ...l, percentage: e.target.value };
+                      setLevels(updated);
+                    }}
+                    className="pr-8 text-sm"
+                    data-testid={`input-commission-l${l.level}`}
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t">
+            <div className="text-sm">
+              <span className="text-muted-foreground">Total Commission: </span>
+              <span className={`font-semibold ${totalPercentage > 100 ? "text-red-500" : ""}`} data-testid="text-total-commission">
+                {totalPercentage.toFixed(2)}%
+              </span>
+              {totalPercentage > 100 && (
+                <span className="text-xs text-red-500 ml-2">Exceeds 100%</span>
+              )}
+            </div>
+            <Button onClick={handleSave} disabled={isSaving || totalPercentage > 100} data-testid="button-save-commissions">
+              {isSaving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+              {isSaving ? "Saving..." : "Save Commissions"}
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>

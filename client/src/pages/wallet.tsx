@@ -10,6 +10,7 @@ import {
   Trophy,
   ShoppingCart,
   Clock,
+  Users,
 } from "lucide-react";
 
 const TX_ICONS: Record<string, typeof Wallet> = {
@@ -17,6 +18,7 @@ const TX_ICONS: Record<string, typeof Wallet> = {
   debit: ArrowUpRight,
   prize: Trophy,
   purchase: ShoppingCart,
+  commission: Users,
 };
 
 const TX_COLORS: Record<string, string> = {
@@ -24,6 +26,7 @@ const TX_COLORS: Record<string, string> = {
   debit: "text-red-500",
   prize: "text-amber-500",
   purchase: "text-blue-500",
+  commission: "text-violet-500",
 };
 
 const TX_BG: Record<string, string> = {
@@ -31,6 +34,7 @@ const TX_BG: Record<string, string> = {
   debit: "bg-red-500/10",
   prize: "bg-amber-500/10",
   purchase: "bg-blue-500/10",
+  commission: "bg-violet-500/10",
 };
 
 export default function WalletPage() {
@@ -41,7 +45,7 @@ export default function WalletPage() {
   });
 
   const totalIn = transactions
-    .filter((t) => t.type === "credit" || t.type === "prize")
+    .filter((t) => t.type === "credit" || t.type === "prize" || t.type === "commission")
     .reduce((sum, t) => sum + parseFloat(t.amount), 0);
 
   const totalOut = transactions
@@ -118,7 +122,7 @@ export default function WalletPage() {
               <div className="space-y-2">
                 {transactions.map((tx) => {
                   const Icon = TX_ICONS[tx.type] || Wallet;
-                  const isIncoming = tx.type === "credit" || tx.type === "prize";
+                  const isIncoming = tx.type === "credit" || tx.type === "prize" || tx.type === "commission";
 
                   return (
                     <div
