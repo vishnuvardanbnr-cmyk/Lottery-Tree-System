@@ -32,53 +32,6 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
 
-  // === AUTH / USERS ===
-  app.post("/api/auth/wallet", async (req, res) => {
-    try {
-      const { walletAddress } = req.body;
-      if (!walletAddress) return res.status(400).json({ message: "Wallet address required" });
-
-      let user = await storage.getUserByWallet(walletAddress);
-      if (user) {
-        return res.json({ user, isNew: false });
-      }
-      return res.json({ user: null, isNew: true });
-    } catch (err: any) {
-      res.status(500).json({ message: err.message });
-    }
-  });
-
-  app.post("/api/auth/wallet/register", async (req, res) => {
-    try {
-      const { walletAddress, referralCode } = req.body;
-      if (!walletAddress) return res.status(400).json({ message: "Wallet address required" });
-
-      const existing = await storage.getUserByWallet(walletAddress);
-      if (existing) return res.json({ user: existing });
-
-      let referredBy: string | undefined;
-      if (referralCode) {
-        const referrer = await storage.getUserByReferralCode(referralCode);
-        if (!referrer) return res.status(400).json({ message: "Invalid referral code" });
-        referredBy = referrer.id;
-      }
-
-      const user = await storage.createUser({
-        walletAddress,
-        referredBy,
-        status: "active",
-      });
-
-      if (referredBy) {
-        await buildReferralChain(user.id, referredBy);
-      }
-
-      res.json({ user, isNew: true });
-    } catch (err: any) {
-      res.status(500).json({ message: err.message });
-    }
-  });
-
   app.post("/api/auth/email/send-otp", async (req, res) => {
     try {
       const { email } = req.body;
@@ -177,7 +130,8 @@ export async function registerRoutes(
       if (!userId) return;
       const stats = await storage.getReferralStats(userId);
       const tree = await storage.getReferralTree(userId);
-      res.json({ stats, tree });
+      const directSponsors = await storage.getDirectSponsors(userId);
+      res.json({ stats, tree, directSponsors });
     } catch (err: any) {
       res.status(500).json({ message: err.message });
     }
@@ -194,12 +148,26 @@ export async function registerRoutes(
     }
   });
 
-  // === LOTTERIES ===
   app.get("/api/lotteries", async (req, res) => {
     try {
       const { status } = req.query;
       const all = await storage.getAllLotteries(status as string);
       res.json(all);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
+  });
+
+  app.get("/api/lotteries/latest-active", async (req, res) => {
+    try {
+      const active = await storage.getAllLotteries("active");
+      if (active.length === 0) return res.json(null);
+      const withDrawDate = active.filter(l => l.drawDate);
+      if (withDrawDate.length > 0) {
+        withDrawDate.sort((a, b) => new Date(a.drawDate!).getTime() - new Date(b.drawDate!).getTime());
+        return res.json(withDrawDate[0]);
+      }
+      res.json(active[0]);
     } catch (err: any) {
       res.status(500).json({ message: err.message });
     }
@@ -265,7 +233,6 @@ export async function registerRoutes(
 
       const ticket = await storage.purchaseTicket(lottery.id, userId, finalTicketNumber);
 
-      // Update prize pool
       const currentPrize = parseFloat(lottery.prizePool) + parseFloat(lottery.ticketPrice);
       await storage.updateLottery(lottery.id, { prizePool: currentPrize.toString() });
 
@@ -286,7 +253,6 @@ export async function registerRoutes(
     }
   });
 
-  // === SUPPORT ===
   app.get("/api/support", async (req, res) => {
     try {
       const userId = requireAuth(req, res);
@@ -339,7 +305,6 @@ export async function registerRoutes(
     }
   });
 
-  // === ADMIN ROUTES ===
   app.get("/api/admin/stats", async (req, res) => {
     try {
       if (!(await requireAdmin(req, res))) return;

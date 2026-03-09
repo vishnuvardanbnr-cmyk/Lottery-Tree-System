@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,8 +18,55 @@ import {
   Clock,
   CheckCircle,
   Zap,
+  Timer,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+
+function CountdownTimer({ drawDate }: { drawDate: string }) {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const update = () => {
+      const now = new Date().getTime();
+      const target = new Date(drawDate).getTime();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+        return;
+      }
+
+      setTimeLeft({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+        minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
+        seconds: Math.floor((diff % (1000 * 60)) / 1000),
+      });
+    };
+
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  }, [drawDate]);
+
+  return (
+    <div className="grid grid-cols-4 gap-2" data-testid="countdown-timer">
+      {[
+        { value: timeLeft.days, label: "Days" },
+        { value: timeLeft.hours, label: "Hrs" },
+        { value: timeLeft.minutes, label: "Min" },
+        { value: timeLeft.seconds, label: "Sec" },
+      ].map((item) => (
+        <div key={item.label} className="bg-black/20 rounded-xl p-2.5 text-center backdrop-blur-sm border border-white/10">
+          <p className="text-2xl md:text-3xl font-bold text-white font-mono leading-none">
+            {item.value.toString().padStart(2, "0")}
+          </p>
+          <p className="text-[10px] text-white/50 font-medium mt-1">{item.label}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -31,6 +79,10 @@ export default function DashboardPage() {
       if (!res.ok) throw new Error("Failed to fetch lotteries");
       return res.json();
     },
+  });
+
+  const { data: latestLottery, isLoading: loadingLatest } = useQuery<Lottery | null>({
+    queryKey: ["/api/lotteries/latest-active"],
   });
 
   const { data: transactions = [], isLoading: loadingTx } = useQuery<WalletTransaction[]>({
@@ -146,6 +198,50 @@ export default function DashboardPage() {
             </Card>
           ))}
         </div>
+
+        {loadingLatest ? (
+          <Skeleton className="h-48 w-full rounded-2xl" />
+        ) : latestLottery ? (
+          <Card className="overflow-hidden border-0 shadow-lg">
+            <div className="bg-gradient-to-br from-amber-500 via-orange-500 to-red-500 p-5 md:p-6 relative overflow-hidden">
+              <div className="absolute inset-0 opacity-10">
+                <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-white blur-3xl" />
+              </div>
+              <div className="relative">
+                <div className="flex items-center gap-2 mb-3">
+                  <Timer className="w-4 h-4 text-white/80" />
+                  <span className="text-white/80 text-xs font-medium uppercase tracking-wider">Next Draw</span>
+                </div>
+                <h3 className="text-xl md:text-2xl font-bold text-white mb-1" data-testid="text-latest-lottery-title">
+                  {latestLottery.title}
+                </h3>
+                <p className="text-white/70 text-sm mb-4 line-clamp-1">{latestLottery.description}</p>
+
+                {latestLottery.drawDate ? (
+                  <CountdownTimer drawDate={latestLottery.drawDate as unknown as string} />
+                ) : (
+                  <p className="text-white/60 text-sm">Draw date to be announced</p>
+                )}
+
+                <div className="flex items-center justify-between mt-4 pt-4 border-t border-white/15">
+                  <div>
+                    <p className="text-white/50 text-[10px] uppercase tracking-wider">Prize Pool</p>
+                    <p className="text-white font-bold text-lg">{parseFloat(latestLottery.prizePool).toFixed(2)} {latestLottery.currency}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-white/50 text-[10px] uppercase tracking-wider">Tickets</p>
+                    <p className="text-white font-bold text-lg">{latestLottery.soldTickets}/{latestLottery.maxTickets}</p>
+                  </div>
+                  <Link href={`/lottery/${latestLottery.id}`}>
+                    <Button className="bg-white text-orange-600 hover:bg-white/90 font-semibold h-10 px-5" data-testid="button-buy-latest">
+                      Buy Ticket
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </Card>
+        ) : null}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <Card>

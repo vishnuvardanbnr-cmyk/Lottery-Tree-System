@@ -8,7 +8,6 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import NotFound from "@/pages/not-found";
 import ConnectPage from "@/pages/connect";
-import ActivatePage from "@/pages/activate";
 import ProfileSetupPage from "@/pages/profile-setup";
 import DashboardPage from "@/pages/dashboard";
 import TeamPage from "@/pages/team";
@@ -24,7 +23,7 @@ import { Zap } from "lucide-react";
 import { Link } from "wouter";
 import { MobileNav } from "@/components/mobile-nav";
 
-const AUTH_ROUTES = ["/", "/activate", "/profile-setup"];
+const AUTH_ROUTES = ["/", "/profile-setup"];
 
 function AppContent() {
   const [location] = useLocation();
@@ -106,7 +105,6 @@ function AppContent() {
   return (
     <Switch>
       <Route path="/" component={ConnectPage} />
-      <Route path="/activate" component={ActivatePage} />
       <Route path="/profile-setup" component={ProfileSetupPage} />
       <Route component={ConnectPage} />
     </Switch>

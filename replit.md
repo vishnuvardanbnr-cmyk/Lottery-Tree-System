@@ -7,22 +7,25 @@ A professional web3 lottery platform with decentralized lottery management, refe
 - **Frontend**: React + TypeScript + TanStack Query + Wouter (routing) + shadcn/ui
 - **Backend**: Express.js + Node.js 
 - **Database**: PostgreSQL via Drizzle ORM
-- **Auth**: Wallet (MetaMask/Web3) + Email OTP (with SMTP or fallback 000000)
+- **Auth**: Email OTP only (with SMTP or fallback 000000)
 
 ## Key Features
-- Web3 wallet connect (MetaMask) + email OTP login
-- Account activation with referral code
+- Email OTP login only (no wallet/MetaMask)
+- Unique USDT BEP20 deposit address per user
+- Referral code passed via ?ref= query param on connect page
 - Profile setup (name, phone with country code, email)
 - 10-level referral tree system with commission tracking
 - Two lottery types: Random ticket (system generates 6-digit number) and Custom ticket (user chooses)
+- Multiple winners per lottery (admin selects numberOfWinners + drawDate when creating)
 - Admin panel with full control (create/manage lotteries, users, support, SMTP)
 - Admin can preset winner, add bot tickets to fill draws
+- Dashboard displays latest active lottery with countdown timer to draw date
+- Team page: Direct Sponsors tab + Level-wise Team View (accordion) + WhatsApp share
 - Support ticket system with real-time messaging
 - Wallet transaction history
 
 ## Pages
-- `/` - Connect page (wallet + email login)
-- `/activate` - Account activation (referral code)
+- `/` - Connect page (email OTP login, supports ?ref= for referral code)
 - `/profile-setup` - Profile setup
 - `/dashboard` - Main dashboard
 - `/team` - 10-level referral tree

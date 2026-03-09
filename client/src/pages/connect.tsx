@@ -4,65 +4,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
-import { Zap, Wallet, Mail, Loader2, ShieldCheck, Trophy, Users } from "lucide-react";
-
-declare global {
-  interface Window {
-    ethereum?: any;
-  }
-}
+import { Zap, Mail, Loader2, ShieldCheck, Trophy, Users } from "lucide-react";
 
 export default function ConnectPage() {
-  const [, navigate] = useLocation();
+  const [location, navigate] = useLocation();
   const { setUser } = useAuth();
   const { toast } = useToast();
-  const [isConnecting, setIsConnecting] = useState(false);
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
 
-  const connectWallet = async () => {
-    if (!window.ethereum) {
-      toast({
-        title: "MetaMask not found",
-        description: "Please install MetaMask or another Web3 wallet",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsConnecting(true);
-    try {
-      const accounts = await window.ethereum.request({
-        method: "eth_requestAccounts",
-      });
-      const walletAddress = accounts[0];
-
-      const res = await apiRequest("POST", "/api/auth/wallet", { walletAddress });
-      const data = await res.json();
-
-      if (data.user) {
-        setUser(data.user);
-        if (!data.user.profileComplete) {
-          navigate("/profile-setup");
-        } else {
-          navigate("/dashboard");
-        }
-      } else {
-        navigate(`/activate?wallet=${walletAddress}`);
-      }
-    } catch (err: any) {
-      toast({ title: "Connection failed", description: err.message, variant: "destructive" });
-    } finally {
-      setIsConnecting(false);
-    }
-  };
+  const urlParams = new URLSearchParams(window.location.search);
+  const referralCode = urlParams.get("ref") || "";
 
   const sendOtp = async () => {
     if (!email) {
@@ -88,7 +46,7 @@ export default function ConnectPage() {
     }
     setIsVerifying(true);
     try {
-      const res = await apiRequest("POST", "/api/auth/email/verify-otp", { email, otp });
+      const res = await apiRequest("POST", "/api/auth/email/verify-otp", { email, otp, referralCode });
       const data = await res.json();
       setUser(data.user);
       if (data.isNew || !data.user.profileComplete) {
@@ -105,7 +63,6 @@ export default function ConnectPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col lg:flex-row">
-      {/* Left hero panel - desktop */}
       <div className="hidden lg:flex flex-col justify-between w-1/2 bg-gradient-to-br from-primary/90 via-primary to-purple-800 p-12 relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-20 left-10 w-64 h-64 rounded-full bg-white blur-3xl" />
@@ -145,7 +102,6 @@ export default function ConnectPage() {
         </div>
       </div>
 
-      {/* Mobile hero header */}
       <div className="lg:hidden relative overflow-hidden">
         <div className="bg-gradient-to-br from-primary via-primary/95 to-purple-800 px-6 pt-12 pb-10 relative">
           <div className="absolute inset-0 opacity-10">
@@ -182,129 +138,87 @@ export default function ConnectPage() {
         </div>
       </div>
 
-      {/* Right auth panel */}
       <div className="flex-1 flex items-start lg:items-center justify-center px-5 py-8 lg:p-8">
         <div className="w-full max-w-md">
           <div className="hidden lg:block mb-8">
             <h2 className="text-3xl font-bold text-foreground">Welcome back</h2>
-            <p className="text-muted-foreground mt-2">Connect your wallet or sign in with email</p>
+            <p className="text-muted-foreground mt-2">Sign in with your email to continue</p>
           </div>
           <div className="lg:hidden mb-6">
             <h2 className="text-xl font-bold text-foreground">Get Started</h2>
-            <p className="text-muted-foreground text-sm mt-1">Connect wallet or sign in with email</p>
+            <p className="text-muted-foreground text-sm mt-1">Sign in with your email</p>
           </div>
 
-          <Tabs defaultValue="wallet" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-5 h-11">
-              <TabsTrigger value="wallet" data-testid="tab-wallet" className="text-sm">
-                <Wallet className="w-4 h-4 mr-2" />
-                Wallet
-              </TabsTrigger>
-              <TabsTrigger value="email" data-testid="tab-email" className="text-sm">
-                <Mail className="w-4 h-4 mr-2" />
-                Email
-              </TabsTrigger>
-            </TabsList>
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Mail className="w-5 h-5" />
+                Email Login
+              </CardTitle>
+              <CardDescription className="text-sm">
+                Sign in with a one-time password sent to your email
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-sm">Email Address</Label>
+                <Input
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={otpSent}
+                  className="h-11"
+                  data-testid="input-email"
+                />
+              </div>
 
-            <TabsContent value="wallet">
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg">Connect Wallet</CardTitle>
-                  <CardDescription className="text-sm">
-                    Use MetaMask or any Web3 wallet
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <Button
-                    onClick={connectWallet}
-                    disabled={isConnecting}
-                    className="w-full h-12 text-sm font-semibold"
-                    data-testid="button-connect-wallet"
-                  >
-                    {isConnecting ? (
-                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    ) : (
-                      <Wallet className="w-5 h-5 mr-2" />
-                    )}
-                    {isConnecting ? "Connecting..." : "Connect with MetaMask"}
-                  </Button>
-                  <p className="text-xs text-muted-foreground text-center">
-                    New users will be guided to create an account
-                  </p>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="email">
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg">Email Login</CardTitle>
-                  <CardDescription className="text-sm">
-                    Sign in with a one-time password
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
+              {!otpSent ? (
+                <Button
+                  onClick={sendOtp}
+                  disabled={isSendingOtp}
+                  className="w-full h-11 text-sm font-semibold"
+                  data-testid="button-send-otp"
+                >
+                  {isSendingOtp && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  {isSendingOtp ? "Sending..." : "Send OTP"}
+                </Button>
+              ) : (
+                <>
                   <div className="space-y-2">
-                    <Label className="text-sm">Email Address</Label>
+                    <Label className="text-sm">Enter OTP</Label>
                     <Input
-                      type="email"
-                      placeholder="you@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      disabled={otpSent}
-                      className="h-11"
-                      data-testid="input-email"
+                      type="text"
+                      placeholder="000000"
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value)}
+                      maxLength={6}
+                      className="text-center text-2xl tracking-[0.4em] font-mono h-14"
+                      data-testid="input-otp"
                     />
-                  </div>
-
-                  {!otpSent ? (
-                    <Button
-                      onClick={sendOtp}
-                      disabled={isSendingOtp}
-                      className="w-full h-11 text-sm font-semibold"
-                      data-testid="button-send-otp"
-                    >
-                      {isSendingOtp && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                      {isSendingOtp ? "Sending..." : "Send OTP"}
-                    </Button>
-                  ) : (
-                    <>
-                      <div className="space-y-2">
-                        <Label className="text-sm">Enter OTP</Label>
-                        <Input
-                          type="text"
-                          placeholder="000000"
-                          value={otp}
-                          onChange={(e) => setOtp(e.target.value)}
-                          maxLength={6}
-                          className="text-center text-2xl tracking-[0.4em] font-mono h-14"
-                          data-testid="input-otp"
-                        />
-                        <p className="text-xs text-muted-foreground">
-                          Code sent to {email}.{" "}
-                          <button
-                            className="text-primary underline font-medium"
-                            onClick={() => { setOtpSent(false); setOtp(""); }}
-                          >
-                            Change email
-                          </button>
-                        </p>
-                      </div>
-                      <Button
-                        onClick={verifyOtp}
-                        disabled={isVerifying}
-                        className="w-full h-11 text-sm font-semibold"
-                        data-testid="button-verify-otp"
+                    <p className="text-xs text-muted-foreground">
+                      Code sent to {email}.{" "}
+                      <button
+                        className="text-primary underline font-medium"
+                        onClick={() => { setOtpSent(false); setOtp(""); }}
                       >
-                        {isVerifying && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                        {isVerifying ? "Verifying..." : "Verify & Login"}
-                      </Button>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
+                        Change email
+                      </button>
+                    </p>
+                  </div>
+                  <Button
+                    onClick={verifyOtp}
+                    disabled={isVerifying}
+                    className="w-full h-11 text-sm font-semibold"
+                    data-testid="button-verify-otp"
+                  >
+                    {isVerifying && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                    {isVerifying ? "Verifying..." : "Verify & Login"}
+                  </Button>
+                </>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

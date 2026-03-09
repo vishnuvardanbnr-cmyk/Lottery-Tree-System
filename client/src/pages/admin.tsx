@@ -169,6 +169,8 @@ function AdminLotteries({ adminId }: { adminId: string }) {
     type: "random",
     ticketPrice: "10",
     maxTickets: 100,
+    numberOfWinners: 1,
+    drawDate: "",
     currency: "USDT",
     prizePool: "0",
   });
@@ -185,13 +187,20 @@ function AdminLotteries({ adminId }: { adminId: string }) {
     }
     setIsSubmitting(true);
     try {
-      await apiRequest("POST", "/api/admin/lotteries", { ...newLottery, adminId });
+      const payload: any = { ...newLottery, adminId };
+      if (payload.drawDate) {
+        payload.drawDate = new Date(payload.drawDate).toISOString();
+      } else {
+        delete payload.drawDate;
+      }
+      await apiRequest("POST", "/api/admin/lotteries", payload);
       queryClient.invalidateQueries({ queryKey: ["/api/admin/lotteries"] });
       queryClient.invalidateQueries({ queryKey: ["/api/lotteries"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/lotteries/latest-active"] });
       toast({ title: "Lottery created!" });
       setIsCreating(false);
-      setNewLottery({ title: "", description: "", type: "random", ticketPrice: "10", maxTickets: 100, currency: "USDT", prizePool: "0" });
+      setNewLottery({ title: "", description: "", type: "random", ticketPrice: "10", maxTickets: 100, numberOfWinners: 1, drawDate: "", currency: "USDT", prizePool: "0" });
     } catch (err: any) {
       toast({ title: "Failed to create", description: err.message, variant: "destructive" });
     } finally {
@@ -221,7 +230,10 @@ function AdminLotteries({ adminId }: { adminId: string }) {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/lotteries"] });
       queryClient.invalidateQueries({ queryKey: ["/api/lotteries"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
-      toast({ title: `Draw complete! Winner ticket: ${data.ticket.ticketNumber}` });
+      queryClient.invalidateQueries({ queryKey: ["/api/lotteries/latest-active"] });
+      const winnerCount = data.winners?.length || 1;
+      const winnerNames = data.winners?.map((w: any) => w.ticket?.ticketNumber || "N/A").join(", ") || "N/A";
+      toast({ title: `Draw complete! ${winnerCount} winner(s): ${winnerNames}` });
       setDrawingLottery(null);
       setPresetWinnerId("");
     } catch (err: any) {
@@ -339,6 +351,25 @@ function AdminLotteries({ adminId }: { adminId: string }) {
                     onChange={(e) => setNewLottery({ ...newLottery, maxTickets: parseInt(e.target.value) || 100 })}
                     min="1"
                     data-testid="input-max-tickets"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Number of Winners</Label>
+                  <Input
+                    type="number"
+                    value={newLottery.numberOfWinners}
+                    onChange={(e) => setNewLottery({ ...newLottery, numberOfWinners: parseInt(e.target.value) || 1 })}
+                    min="1"
+                    data-testid="input-number-of-winners"
+                  />
+                </div>
+                <div className="col-span-2 space-y-2">
+                  <Label>Draw Date (Optional)</Label>
+                  <Input
+                    type="datetime-local"
+                    value={newLottery.drawDate}
+                    onChange={(e) => setNewLottery({ ...newLottery, drawDate: e.target.value })}
+                    data-testid="input-draw-date"
                   />
                 </div>
               </div>

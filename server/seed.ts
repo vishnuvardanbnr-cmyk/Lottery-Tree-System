@@ -71,6 +71,7 @@ export async function seedDatabase() {
     await storage.addTransaction(admin.id, "10000", "credit", "Admin funds");
 
     // Create sample lotteries
+    const drawDate1 = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     const lottery1 = await storage.createLottery({
       title: "Weekly Jackpot",
       description: "Win big every week! Random ticket draw with massive prizes.",
@@ -79,10 +80,13 @@ export async function seedDatabase() {
       ticketPrice: "10",
       maxTickets: 100,
       prizePool: "0",
+      numberOfWinners: 3,
+      drawDate: drawDate1,
       currency: "USDT",
       adminId: admin.id,
     });
 
+    const drawDate2 = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
     const lottery2 = await storage.createLottery({
       title: "Lucky Numbers Draw",
       description: "Choose your own 6-digit lucky number for this special draw!",
@@ -91,6 +95,8 @@ export async function seedDatabase() {
       ticketPrice: "25",
       maxTickets: 50,
       prizePool: "0",
+      numberOfWinners: 2,
+      drawDate: drawDate2,
       currency: "USDT",
       adminId: admin.id,
     });
@@ -103,6 +109,7 @@ export async function seedDatabase() {
       ticketPrice: "100",
       maxTickets: 20,
       prizePool: "0",
+      numberOfWinners: 1,
       currency: "USDT",
       adminId: admin.id,
     });

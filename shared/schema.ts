@@ -48,6 +48,7 @@ export const users = pgTable("users", {
     .default(sql`gen_random_uuid()`),
   userId: varchar("user_id", { length: 10 }).notNull().unique(),
   walletAddress: varchar("wallet_address", { length: 100 }).unique(),
+  depositAddress: varchar("deposit_address", { length: 100 }).unique(),
   email: varchar("email", { length: 255 }).unique(),
   name: varchar("name", { length: 255 }),
   phone: varchar("phone", { length: 20 }),
@@ -90,10 +91,12 @@ export const lotteries = pgTable("lotteries", {
   prizePool: decimal("prize_pool", { precision: 18, scale: 8 })
     .default("0")
     .notNull(),
+  numberOfWinners: integer("number_of_winners").default(1).notNull(),
   drawDate: timestamp("draw_date"),
   presetWinnerId: varchar("preset_winner_id"),
   winnerId: varchar("winner_id"),
   winnerTicket: varchar("winner_ticket"),
+  winners: text("winners"),
   currency: varchar("currency", { length: 20 }).default("USDT").notNull(),
   adminId: varchar("admin_id").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),

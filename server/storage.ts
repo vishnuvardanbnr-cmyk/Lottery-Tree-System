@@ -23,9 +23,9 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql, lt, gte } from "drizzle-orm";
+import crypto from "crypto";
 
 export interface IStorage {
-  // Users
   getUser(id: string): Promise<User | undefined>;
   getUserByWallet(walletAddress: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
@@ -37,40 +37,35 @@ export interface IStorage {
   searchUsers(query: string): Promise<User[]>;
   deleteUser(id: string): Promise<void>;
 
-  // Referrals
   getReferralTree(userId: string): Promise<{ user: User; level: number; referrals: any[] }[]>;
   createReferral(userId: string, referredUserId: string, level: number): Promise<void>;
   getUserReferrals(userId: string): Promise<(Referral & { referredUser: User })[]>;
   getReferralStats(userId: string): Promise<{ level: number; count: number; earnings: string }[]>;
   countUsersByLevel(userId: string): Promise<{ level: number; count: number }[]>;
+  getDirectSponsors(userId: string): Promise<User[]>;
 
-  // Lotteries
   getLottery(id: string): Promise<Lottery | undefined>;
   getAllLotteries(status?: string): Promise<Lottery[]>;
   createLottery(lottery: InsertLottery): Promise<Lottery>;
   updateLottery(id: string, data: Partial<Lottery>): Promise<Lottery>;
   deleteLottery(id: string): Promise<void>;
 
-  // Tickets
   getTicket(id: string): Promise<LotteryTicket | undefined>;
   getLotteryTickets(lotteryId: string): Promise<(LotteryTicket & { user?: User })[]>;
   getUserTickets(userId: string): Promise<(LotteryTicket & { lottery: Lottery })[]>;
   purchaseTicket(lotteryId: string, userId: string, ticketNumber: string, isBot?: boolean): Promise<LotteryTicket>;
   generateTicketNumber(lotteryId: string): Promise<string>;
   isTicketNumberTaken(lotteryId: string, ticketNumber: string): Promise<boolean>;
-  drawLottery(lotteryId: string, presetWinnerId?: string): Promise<{ winner: User; ticket: LotteryTicket }>;
+  drawLottery(lotteryId: string, presetWinnerId?: string): Promise<{ winners: { user: User; ticket: LotteryTicket }[] }>;
   addBotTickets(lotteryId: string, count: number): Promise<void>;
 
-  // OTP
   createOtp(email: string): Promise<string>;
   verifyOtp(email: string, code: string): Promise<boolean>;
   cleanExpiredOtps(): Promise<void>;
 
-  // SMTP
   getSmtpSettings(): Promise<SmtpSettings | undefined>;
   saveSmtpSettings(settings: InsertSmtp): Promise<SmtpSettings>;
 
-  // Support
   getSupportTicket(id: string): Promise<SupportTicket | undefined>;
   getUserSupportTickets(userId: string): Promise<SupportTicket[]>;
   getAllSupportTickets(status?: string): Promise<(SupportTicket & { user: User; lastMessage?: string })[]>;
@@ -79,12 +74,10 @@ export interface IStorage {
   getSupportMessages(ticketId: string): Promise<(SupportMessage & { user: User })[]>;
   addSupportMessage(ticketId: string, userId: string, message: string, isAdmin?: boolean): Promise<SupportMessage>;
 
-  // Wallet
   getWalletTransactions(userId: string): Promise<WalletTransaction[]>;
   addTransaction(userId: string, amount: string, type: string, description: string, reference?: string): Promise<WalletTransaction>;
   updateBalance(userId: string, amount: string, isCredit: boolean): Promise<void>;
 
-  // Stats
   getAdminStats(): Promise<{
     totalUsers: number;
     activeUsers: number;
@@ -111,6 +104,11 @@ function generateReferralCode(): string {
     result += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return result;
+}
+
+function generateDepositAddress(): string {
+  const bytes = crypto.randomBytes(20);
+  return "0x" + bytes.toString("hex");
 }
 
 export class DatabaseStorage implements IStorage {
@@ -151,8 +149,8 @@ export class DatabaseStorage implements IStorage {
   async createUser(userData: Partial<InsertUser>): Promise<User> {
     let userId = generateUserId();
     let referralCode = generateReferralCode();
+    let depositAddress = generateDepositAddress();
 
-    // Ensure uniqueness
     while (await this.getUserByUserId(userId)) {
       userId = generateUserId();
     }
@@ -166,6 +164,7 @@ export class DatabaseStorage implements IStorage {
         ...userData,
         userId,
         referralCode,
+        depositAddress,
         walletAddress: userData.walletAddress?.toLowerCase(),
         email: userData.email?.toLowerCase(),
       } as any)
@@ -213,7 +212,7 @@ export class DatabaseStorage implements IStorage {
   async getReferralTree(userId: string): Promise<any[]> {
     const results = [];
     const visited = new Set<string>();
-    
+
     const fetchLevel = async (uid: string, level: number, maxLevel: number) => {
       if (level > maxLevel || visited.has(uid)) return [];
       visited.add(uid);
@@ -276,6 +275,20 @@ export class DatabaseStorage implements IStorage {
 
   async countUsersByLevel(userId: string): Promise<{ level: number; count: number }[]> {
     return this.getReferralStats(userId);
+  }
+
+  async getDirectSponsors(userId: string): Promise<User[]> {
+    const directRefs = await db
+      .select()
+      .from(referrals)
+      .where(and(eq(referrals.userId, userId), eq(referrals.level, 1)));
+
+    const result: User[] = [];
+    for (const ref of directRefs) {
+      const refUser = await this.getUser(ref.referredUserId);
+      if (refUser) result.push(refUser);
+    }
+    return result;
   }
 
   async getLottery(id: string): Promise<Lottery | undefined> {
@@ -398,74 +411,86 @@ export class DatabaseStorage implements IStorage {
     return ticket;
   }
 
-  async drawLottery(lotteryId: string, presetWinnerId?: string): Promise<{ winner: User; ticket: LotteryTicket }> {
+  async drawLottery(lotteryId: string, presetWinnerId?: string): Promise<{ winners: { user: User; ticket: LotteryTicket }[] }> {
     const lottery = await this.getLottery(lotteryId);
     if (!lottery) throw new Error("Lottery not found");
+
+    const allTickets = await db
+      .select()
+      .from(lotteryTickets)
+      .where(eq(lotteryTickets.lotteryId, lotteryId));
+
+    if (allTickets.length === 0) throw new Error("No tickets sold");
 
     await db
       .update(lotteries)
       .set({ status: "drawing" })
       .where(eq(lotteries.id, lotteryId));
 
-    let winnerTicket: LotteryTicket;
+    const numberOfWinners = lottery.numberOfWinners || 1;
+    const actualWinnerCount = Math.min(numberOfWinners, allTickets.length);
+    const winnerResults: { user: User; ticket: LotteryTicket }[] = [];
+    const usedTicketIds = new Set<string>();
+    const prizePerWinner = (parseFloat(lottery.prizePool) / actualWinnerCount).toFixed(8);
 
     if (presetWinnerId) {
-      const [ticket] = await db
-        .select()
-        .from(lotteryTickets)
-        .where(
-          and(
-            eq(lotteryTickets.lotteryId, lotteryId),
-            eq(lotteryTickets.userId, presetWinnerId)
-          )
-        );
-      if (!ticket) throw new Error("Preset winner has no ticket");
-      winnerTicket = ticket;
-    } else {
-      const allTickets = await db
-        .select()
-        .from(lotteryTickets)
-        .where(eq(lotteryTickets.lotteryId, lotteryId));
+      const presetTickets = allTickets.filter(t => t.userId === presetWinnerId);
+      if (presetTickets.length === 0) throw new Error("Preset winner has no ticket");
+      const presetTicket = presetTickets[0];
+      const winner = await this.getUser(presetTicket.userId);
+      if (!winner) throw new Error("Winner user not found");
 
-      if (allTickets.length === 0) throw new Error("No tickets sold");
+      await db.update(lotteryTickets).set({ status: "winning" }).where(eq(lotteryTickets.id, presetTicket.id));
+      await this.updateBalance(winner.id, prizePerWinner, true);
+      await this.addTransaction(winner.id, prizePerWinner, "prize", `Prize won from ${lottery.title}`, lotteryId);
 
-      const randomIndex = Math.floor(Math.random() * allTickets.length);
-      winnerTicket = allTickets[randomIndex];
+      winnerResults.push({ user: winner, ticket: presetTicket });
+      usedTicketIds.add(presetTicket.id);
     }
 
-    const winner = await this.getUser(winnerTicket.userId);
-    if (!winner) throw new Error("Winner user not found");
+    const remaining = actualWinnerCount - winnerResults.length;
+    const availableTickets = allTickets.filter(t => !usedTicketIds.has(t.id));
 
-    await db
-      .update(lotteryTickets)
-      .set({ status: "winning" })
-      .where(eq(lotteryTickets.id, winnerTicket.id));
+    for (let i = 0; i < remaining && availableTickets.length > 0; i++) {
+      const randomIndex = Math.floor(Math.random() * availableTickets.length);
+      const winnerTicket = availableTickets.splice(randomIndex, 1)[0];
+      const winner = await this.getUser(winnerTicket.userId);
+      if (!winner) continue;
+
+      await db.update(lotteryTickets).set({ status: "winning" }).where(eq(lotteryTickets.id, winnerTicket.id));
+      await this.updateBalance(winner.id, prizePerWinner, true);
+      await this.addTransaction(winner.id, prizePerWinner, "prize", `Prize won from ${lottery.title}`, lotteryId);
+
+      winnerResults.push({ user: winner, ticket: winnerTicket });
+    }
+
+    const winnersJson = JSON.stringify(winnerResults.map(w => ({
+      userId: w.user.id,
+      userName: w.user.name || w.user.userId,
+      ticketNumber: w.ticket.ticketNumber,
+      prize: prizePerWinner,
+    })));
 
     await db
       .update(lotteries)
       .set({
         status: "completed",
-        winnerId: winner.id,
-        winnerTicket: winnerTicket.ticketNumber,
+        winnerId: winnerResults[0]?.user.id || null,
+        winnerTicket: winnerResults[0]?.ticket.ticketNumber || null,
+        winners: winnersJson,
       })
       .where(eq(lotteries.id, lotteryId));
 
-    // Credit winner
-    await this.updateBalance(winner.id, lottery.prizePool, true);
-    await this.addTransaction(
-      winner.id,
-      lottery.prizePool,
-      "prize",
-      `Prize won from ${lottery.title}`,
-      lotteryId
-    );
-
-    return { winner, ticket: winnerTicket };
+    return { winners: winnerResults };
   }
 
   async addBotTickets(lotteryId: string, count: number): Promise<void> {
     const lottery = await this.getLottery(lotteryId);
     if (!lottery) throw new Error("Lottery not found");
+
+    const remaining = lottery.maxTickets - lottery.soldTickets;
+    if (remaining <= 0) throw new Error("Lottery is full");
+    const actualCount = Math.min(count, remaining);
 
     let botUser = await db
       .select()
@@ -484,7 +509,7 @@ export class DatabaseStorage implements IStorage {
       });
     }
 
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < actualCount; i++) {
       const ticketNumber = await this.generateTicketNumber(lotteryId);
       await this.purchaseTicket(lotteryId, botUser.id, ticketNumber, true);
     }

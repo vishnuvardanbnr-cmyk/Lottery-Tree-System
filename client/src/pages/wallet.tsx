@@ -85,11 +85,14 @@ export default function WalletPage() {
       </div>
 
       <div className="px-4 md:px-6 space-y-5">
-        {user?.walletAddress && (
-          <Card>
+        {user?.depositAddress && (
+          <Card className="border-primary/20 bg-primary/5">
             <CardContent className="p-3.5">
-              <p className="text-[11px] text-muted-foreground font-medium mb-1">Connected Wallet</p>
-              <p className="font-mono text-xs break-all text-foreground/80">{user.walletAddress}</p>
+              <div className="flex items-center justify-between mb-1">
+                <p className="text-[11px] text-muted-foreground font-medium">USDT BEP20 Deposit Address</p>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 font-medium">BSC Network</span>
+              </div>
+              <p className="font-mono text-xs break-all text-foreground/80 mt-1" data-testid="text-deposit-address">{user.depositAddress}</p>
             </CardContent>
           </Card>
         )}
