@@ -33,8 +33,8 @@ function AppContent() {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-600 to-orange-700 flex items-center justify-center animate-pulse shadow-lg">
-            <Zap className="w-7 h-7 text-white" />
+          <div className="w-14 h-14 rounded-2xl flex items-center justify-center animate-pulse shadow-lg" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)' }}>
+            <Zap className="w-7 h-7 text-amber-300" />
           </div>
           <Skeleton className="h-4 w-32" />
         </div>
@@ -55,18 +55,18 @@ function AppContent() {
         <div className="flex h-screen w-full overflow-hidden bg-background">
           <AppSidebar />
           <div className="flex flex-col flex-1 overflow-hidden">
-            <header className="flex items-center gap-3 px-4 h-14 border-b border-border bg-background/95 backdrop-blur-sm sticky top-0 z-50">
+            <header className="flex items-center gap-3 px-4 h-14 border-b border-white/[0.06] sticky top-0 z-50" style={{ background: 'rgba(13,5,5,0.92)', backdropFilter: 'blur(20px) saturate(180%)' }}>
               <SidebarTrigger data-testid="button-sidebar-toggle" />
               <div className="flex items-center gap-2 md:hidden">
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-red-600 to-orange-700 flex items-center justify-center">
-                  <Zap className="w-3.5 h-3.5 text-white" />
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)' }}>
+                  <Zap className="w-3.5 h-3.5 text-amber-300" />
                 </div>
-                <span className="font-bold text-sm tracking-tight">LottoChain</span>
+                <span className="font-extrabold text-sm tracking-tight">LottoChain</span>
               </div>
               <div className="flex-1" />
               <Link href="/profile">
                 <Avatar className="w-8 h-8 cursor-pointer" data-testid="avatar-profile">
-                  <AvatarFallback className="bg-primary text-primary-foreground text-xs font-bold">
+                  <AvatarFallback className="text-xs font-bold" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)', color: '#fff' }}>
                     {initials}
                   </AvatarFallback>
                 </Avatar>

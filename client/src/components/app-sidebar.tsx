@@ -1,27 +1,9 @@
 import { Link, useLocation } from "wouter";
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarHeader,
-  SidebarFooter,
+  Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
+  SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarHeader, SidebarFooter,
 } from "@/components/ui/sidebar";
-import {
-  LayoutDashboard,
-  Users,
-  Wallet,
-  Ticket,
-  HeadphonesIcon,
-  User,
-  Shield,
-  LogOut,
-  Zap,
-} from "lucide-react";
+import { LayoutDashboard, Users, Wallet, Ticket, HeadphonesIcon, User, Shield, LogOut, Zap } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -45,33 +27,26 @@ export function AppSidebar() {
   const { user, logout } = useAuth();
 
   const initials = user?.name
-    ? user.name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase()
+    ? user.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
     : user?.userId?.slice(0, 2) || "LC";
 
   return (
     <Sidebar>
-      <SidebarHeader className="p-4 border-b border-sidebar-border">
+      <SidebarHeader className="p-5 border-b border-sidebar-border">
         <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-9 h-9 rounded-md bg-primary">
-            <Zap className="w-5 h-5 text-primary-foreground" />
+          <div className="flex items-center justify-center w-9 h-9 rounded-xl" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)' }}>
+            <Zap className="w-5 h-5 text-amber-300" />
           </div>
           <div>
-            <span className="font-bold text-base tracking-tight text-sidebar-foreground">
-              LottoChain
-            </span>
-            <p className="text-xs text-muted-foreground">Web3 Lottery</p>
+            <span className="font-extrabold text-base tracking-tight text-sidebar-foreground">LottoChain</span>
+            <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Web3 Lottery</p>
           </div>
         </div>
       </SidebarHeader>
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 px-5">Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {userNavItems.map((item) => {
@@ -81,7 +56,7 @@ export function AppSidebar() {
                     <SidebarMenuButton asChild data-active={isActive}>
                       <Link href={item.url}>
                         <item.icon className="w-4 h-4" />
-                        <span>{item.title}</span>
+                        <span className="font-semibold">{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -93,7 +68,7 @@ export function AppSidebar() {
 
         {user?.isAdmin && (
           <SidebarGroup>
-            <SidebarGroupLabel>Administration</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 px-5">Administration</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {adminNavItems.map((item) => {
@@ -103,7 +78,7 @@ export function AppSidebar() {
                       <SidebarMenuButton asChild data-active={isActive}>
                         <Link href={item.url}>
                           <item.icon className="w-4 h-4" />
-                          <span>{item.title}</span>
+                          <span className="font-semibold">{item.title}</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -118,26 +93,16 @@ export function AppSidebar() {
       <SidebarFooter className="p-4 border-t border-sidebar-border">
         <div className="flex items-center gap-3">
           <Avatar className="w-8 h-8">
-            <AvatarFallback className="bg-primary text-primary-foreground text-xs font-bold">
+            <AvatarFallback className="text-xs font-bold" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)', color: '#fff' }}>
               {initials}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate text-sidebar-foreground">
-              {user?.name || "Anonymous"}
-            </p>
-            <p className="text-xs text-muted-foreground font-mono">{user?.userId}</p>
+            <p className="text-sm font-bold truncate text-sidebar-foreground">{user?.name || "Anonymous"}</p>
+            <p className="text-[10px] text-muted-foreground font-mono font-semibold">{user?.userId}</p>
           </div>
-          {user?.isAdmin && (
-            <Badge variant="secondary" className="text-xs shrink-0">Admin</Badge>
-          )}
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={logout}
-            data-testid="button-logout"
-            className="shrink-0"
-          >
+          {user?.isAdmin && <Badge variant="secondary" className="text-[9px] shrink-0 font-bold">Admin</Badge>}
+          <Button size="icon" variant="ghost" onClick={logout} data-testid="button-logout" className="shrink-0 w-8 h-8">
             <LogOut className="w-4 h-4" />
           </Button>
         </div>

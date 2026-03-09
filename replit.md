@@ -67,15 +67,20 @@ A professional web3 lottery platform with decentralized lottery management, refe
 - `safe-area-bottom` CSS class for iOS notch support
 - `scrollbar-hide` utility class for clean scroll containers
 
-## Theme
+## Theme & Design System
 - Dark red/gold crypto theme (WinXpress-inspired)
-- Background: HSL(0 25% 6%), Primary: HSL(0 80% 50%)
-- Gradients: `from-red-900 via-red-800 to-orange-950`
-- Glow classes: `.glow-red`, `.glow-red-lg`, `.glow-gold`
-- Decorative blurs: `bg-red-500` and `bg-amber-400`
-- Icon backgrounds: `from-red-600/30 to-orange-600/30`
-- Hero accent text: `text-amber-300`
-- Buy ticket CTA: `bg-amber-500 text-white hover:bg-amber-600`
+- Background: HSL(0 20% 5%), Primary: HSL(0 72% 48%)
+- CSS utilities: `.hero-gradient` (red-to-gold gradient), `.glass-card` (glassmorphism), `.glow-red`, `.glow-red-lg`, `.glow-gold`
+- Typography: Inter font, `letter-spacing: -0.025em` headings, `font-extrabold` for values
+- Card style: `border-transparent bg-card/80` for subtle cards, `bg-white/[0.03] border border-white/[0.04]` for inner containers
+- Labels: `text-[11px] font-bold uppercase tracking-widest text-muted-foreground`
+- Header/mobile nav: `rgba(13,5,5,0.92)` with `backdrop-blur(20px) saturate(180%)`
+- Sidebar logo icon: gradient `#dc2626 -> #b91c1c` with `text-amber-300` Zap icon
+- Hero sections: `.hero-gradient` class, decorative blur orbs, glass-panel stat boxes
+- Accent colors: emerald for income, red for expense, amber for prizes, orange for commission, blue for tickets
+- Buy ticket CTA: amber gradient `#f59e0b -> #d97706` with Sparkles icon
+- Radius: `--radius: .75rem`, inputs/buttons use `rounded-xl`
+- Connect/Profile-setup pages: full-screen red gradient background with centered glass card
 
 ## Development Notes
 - User ID header `x-user-id` is used for authentication
