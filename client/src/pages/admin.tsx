@@ -726,7 +726,7 @@ function AdminUsers() {
       localStorage.setItem("lc_admin_original_id", adminId);
     }
     localStorage.setItem("lc_user_id", u.id);
-    window.location.href = "/";
+    window.location.href = "/dashboard";
   };
 
   return (
