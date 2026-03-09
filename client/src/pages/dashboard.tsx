@@ -85,7 +85,7 @@ export default function DashboardPage() {
     },
   });
 
-  const { data: latestLottery, isLoading: loadingLatest } = useQuery<Lottery | null>({
+  const { data: featuredLotteries = [], isLoading: loadingLatest } = useQuery<Lottery[]>({
     queryKey: ["/api/lotteries/latest-active"],
   });
 
@@ -174,47 +174,51 @@ export default function DashboardPage() {
 
         {loadingLatest ? (
           <Skeleton className="h-52 w-full rounded-2xl" />
-        ) : latestLottery ? (
-          <div className="hero-gradient rounded-2xl overflow-hidden glow-red">
-            <div className="p-5 md:p-7 relative overflow-hidden">
-              <div className="relative z-10">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-4" style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.15)' }}>
-                  <Timer className="w-3 h-3 text-amber-300" />
-                  <span className="text-white/80 text-[10px] font-bold uppercase tracking-widest">Next Draw</span>
-                </div>
-                <h3 className="text-xl md:text-2xl font-black text-white mb-1" data-testid="text-latest-lottery-title">
-                  {latestLottery.title}
-                </h3>
-                <p className="text-white/50 text-sm mb-5 line-clamp-1">{latestLottery.subtitle || latestLottery.description}</p>
+        ) : featuredLotteries.length > 0 ? (
+          <div className="space-y-4">
+            {featuredLotteries.map((lottery) => (
+              <div key={lottery.id} className="hero-gradient rounded-2xl overflow-hidden glow-red">
+                <div className="p-5 md:p-7 relative overflow-hidden">
+                  <div className="relative z-10">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-4" style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.15)' }}>
+                      <Timer className="w-3 h-3 text-amber-300" />
+                      <span className="text-white/80 text-[10px] font-bold uppercase tracking-widest">Next Draw</span>
+                    </div>
+                    <h3 className="text-xl md:text-2xl font-black text-white mb-1" data-testid={`text-featured-lottery-${lottery.id}`}>
+                      {lottery.title}
+                    </h3>
+                    <p className="text-white/50 text-sm mb-5 line-clamp-1">{lottery.subtitle || lottery.description}</p>
 
-                {latestLottery.drawDate ? (
-                  <CountdownTimer drawDate={latestLottery.drawDate as unknown as string} />
-                ) : (
-                  <p className="text-white/50 text-sm">Draw date to be announced</p>
-                )}
+                    {lottery.drawDate ? (
+                      <CountdownTimer drawDate={lottery.drawDate as unknown as string} />
+                    ) : (
+                      <p className="text-white/50 text-sm">Draw date to be announced</p>
+                    )}
 
-                <div className="flex items-center justify-between mt-5 pt-5" style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
-                  <div>
-                    <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Prize Pool</p>
-                    <p className="text-white font-black text-lg mt-0.5">{parseFloat(latestLottery.prizePool).toFixed(2)} <span className="text-white/50 text-sm font-bold">{latestLottery.currency}</span></p>
+                    <div className="flex items-center justify-between mt-5 pt-5" style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+                      <div>
+                        <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Prize Pool</p>
+                        <p className="text-white font-black text-lg mt-0.5">{parseFloat(lottery.prizePool).toFixed(2)} <span className="text-white/50 text-sm font-bold">{lottery.currency}</span></p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Tickets</p>
+                        <p className="text-white font-black text-lg mt-0.5">{lottery.soldTickets}<span className="text-white/40 font-bold">/{lottery.maxTickets}</span></p>
+                      </div>
+                      <Link href={`/lottery/${lottery.id}`}>
+                        <button
+                          className="font-bold h-11 px-6 rounded-xl text-sm flex items-center gap-2 text-white active:scale-95 transition-all"
+                          style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)', boxShadow: '0 6px 20px -6px rgba(245,158,11,0.5)' }}
+                          data-testid={`button-buy-featured-${lottery.id}`}
+                        >
+                          <Sparkles className="w-4 h-4" />
+                          Buy Ticket
+                        </button>
+                      </Link>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Tickets</p>
-                    <p className="text-white font-black text-lg mt-0.5">{latestLottery.soldTickets}<span className="text-white/40 font-bold">/{latestLottery.maxTickets}</span></p>
-                  </div>
-                  <Link href={`/lottery/${latestLottery.id}`}>
-                    <button
-                      className="font-bold h-11 px-6 rounded-xl text-sm flex items-center gap-2 text-white active:scale-95 transition-all"
-                      style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)', boxShadow: '0 6px 20px -6px rgba(245,158,11,0.5)' }}
-                      data-testid="button-buy-latest"
-                    >
-                      <Sparkles className="w-4 h-4" />
-                      Buy Ticket
-                    </button>
-                  </Link>
                 </div>
               </div>
-            </div>
+            ))}
           </div>
         ) : null}
 

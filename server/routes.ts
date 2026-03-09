@@ -161,15 +161,16 @@ export async function registerRoutes(
   app.get("/api/lotteries/latest-active", async (req, res) => {
     try {
       const active = await storage.getAllLotteries("active");
-      if (active.length === 0) return res.json(null);
+      if (active.length === 0) return res.json([]);
       const featured = active.filter(l => l.showOnDashboard);
-      if (featured.length === 0) return res.json(null);
-      const withDate = featured.filter(l => l.drawDate);
-      if (withDate.length > 0) {
-        withDate.sort((a, b) => new Date(a.drawDate!).getTime() - new Date(b.drawDate!).getTime());
-        return res.json(withDate[0]);
-      }
-      res.json(featured[0]);
+      if (featured.length === 0) return res.json([]);
+      featured.sort((a, b) => {
+        if (a.drawDate && b.drawDate) return new Date(a.drawDate).getTime() - new Date(b.drawDate).getTime();
+        if (a.drawDate) return -1;
+        if (b.drawDate) return 1;
+        return 0;
+      });
+      res.json(featured);
     } catch (err: any) {
       res.status(500).json({ message: err.message });
     }
