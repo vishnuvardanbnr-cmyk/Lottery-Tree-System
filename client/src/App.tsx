@@ -66,17 +66,17 @@ function AppContent() {
         <div className="flex h-screen w-full overflow-hidden bg-background">
           <AppSidebar />
           <div className="flex flex-col flex-1 overflow-hidden">
-            <header className="flex items-center gap-3 px-4 h-14 border-b border-white/[0.06] sticky top-0 z-50" style={{ background: 'rgba(13,5,5,0.92)', backdropFilter: 'blur(20px) saturate(180%)' }}>
+            <header className="flex items-center gap-3 px-4 h-14 sticky top-0 z-50" style={{ background: 'linear-gradient(180deg, rgba(13,5,5,0.96) 0%, rgba(13,5,5,0.92) 100%)', backdropFilter: 'blur(24px) saturate(180%)', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
               <SidebarTrigger data-testid="button-sidebar-toggle" />
-              <div className="flex items-center gap-2 md:hidden">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)' }}>
+              <div className="flex items-center gap-2.5 md:hidden">
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)', boxShadow: '0 2px 8px rgba(185,28,28,0.3)' }}>
                   <Zap className="w-3.5 h-3.5 text-amber-300" />
                 </div>
-                <span className="font-extrabold text-sm tracking-tight">LottoChain</span>
+                <span className="font-black text-sm tracking-tight">LottoChain</span>
               </div>
               <div className="flex-1" />
               <Link href="/profile">
-                <Avatar className="w-8 h-8 cursor-pointer" data-testid="avatar-profile">
+                <Avatar className="w-8 h-8 cursor-pointer" style={{ boxShadow: '0 0 0 2px rgba(185,28,28,0.2)' }} data-testid="avatar-profile">
                   <AvatarFallback className="text-xs font-bold" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)', color: '#fff' }}>
                     {initials}
                   </AvatarFallback>

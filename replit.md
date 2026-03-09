@@ -67,20 +67,25 @@ A professional web3 lottery platform with decentralized lottery management, refe
 - `safe-area-bottom` CSS class for iOS notch support
 - `scrollbar-hide` utility class for clean scroll containers
 
-## Theme & Design System
-- Dark red/gold crypto theme (WinXpress-inspired)
+## Theme & Design System (Premium Redesign v2)
+- Dark red/gold crypto theme with premium surface treatment
 - Background: HSL(0 20% 5%), Primary: HSL(0 72% 48%)
-- CSS utilities: `.hero-gradient` (red-to-gold gradient), `.glass-card` (glassmorphism), `.glow-red`, `.glow-red-lg`, `.glow-gold`
-- Typography: Inter font, `letter-spacing: -0.025em` headings, `font-extrabold` for values
-- Card style: `border-transparent bg-card/80` for subtle cards, `bg-white/[0.03] border border-white/[0.04]` for inner containers
-- Labels: `text-[11px] font-bold uppercase tracking-widest text-muted-foreground`
-- Header/mobile nav: `rgba(13,5,5,0.92)` with `backdrop-blur(20px) saturate(180%)`
-- Sidebar logo icon: gradient `#dc2626 -> #b91c1c` with `text-amber-300` Zap icon
-- Hero sections: `.hero-gradient` class, decorative blur orbs, glass-panel stat boxes
+- Surface pattern: `rgba(255,255,255,0.02)` background + `rgba(255,255,255,0.04)` border (replaces Card components in most places)
+- CSS utilities: `.hero-gradient` (dark gradient with radial light orbs via ::before), `.stat-card` (glassmorphism with hover), `.premium-surface`, `.glass-card`, `.glow-red`, `.glow-gold`
+- Typography: Inter font, `letter-spacing: -0.025em` headings, `font-black` for primary values/headings, `font-bold` for secondary labels
+- Labels: `text-[10px] font-bold uppercase tracking-widest text-white/25`
+- Header: linear-gradient `rgba(13,5,5,0.96)` with `backdrop-blur(24px)`, `border-bottom: 1px solid rgba(255,255,255,0.04)`
+- Mobile nav: `linear-gradient(180deg, rgba(13,5,5,0.95), rgba(10,4,4,0.98))` with `backdrop-blur(24px)`
+- Sidebar logo icon: gradient `#dc2626 -> #b91c1c` with `boxShadow` glow + `text-amber-300` Zap icon
+- Hero sections: `.hero-gradient` class with `::before` radial gradients for ambient lighting
+- Wallet hero: custom inline gradient with centered balance, dollar-sign prefix
 - Accent colors: emerald for income, red for expense, amber for prizes, orange for commission, blue for tickets
-- Buy ticket CTA: amber gradient `#f59e0b -> #d97706` with Sparkles icon
-- Radius: `--radius: .75rem`, inputs/buttons use `rounded-xl`
-- Connect/Profile-setup pages: full-screen red gradient background with centered glass card
+- Buttons: inline gradient backgrounds with `inset 0 1px 0 rgba(255,255,255,0.1)` highlight + shadow
+- Active states: `active:scale-[0.98]` or `active:scale-[0.95]` for press feedback
+- Radius: `--radius: .75rem`, rounded-2xl for cards/containers, rounded-xl for inputs/buttons
+- Connect page: centered glass card with radial gradient ambient lighting
+- Custom scrollbar: 4px, transparent track, rgba(255,255,255,0.08) thumb
+- `fontVariantNumeric: 'tabular-nums'` on numeric displays for alignment
 
 ## Development Notes
 - User ID header `x-user-id` is used for authentication

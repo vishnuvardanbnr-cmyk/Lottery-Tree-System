@@ -7,7 +7,6 @@ import { LayoutDashboard, Users, Wallet, Ticket, HeadphonesIcon, User, Shield, L
 import { useAuth } from "@/lib/auth";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 const userNavItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
@@ -32,21 +31,21 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="p-5 border-b border-sidebar-border">
+      <SidebarHeader className="p-5" style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
         <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-9 h-9 rounded-xl" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)' }}>
+          <div className="flex items-center justify-center w-9 h-9 rounded-xl" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)', boxShadow: '0 2px 8px rgba(185,28,28,0.3)' }}>
             <Zap className="w-5 h-5 text-amber-300" />
           </div>
           <div>
-            <span className="font-extrabold text-base tracking-tight text-sidebar-foreground">LottoChain</span>
-            <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Web3 Lottery</p>
+            <span className="font-black text-base tracking-tight text-sidebar-foreground">LottoChain</span>
+            <p className="text-[10px] text-white/20 font-semibold uppercase tracking-wider">Web3 Lottery</p>
           </div>
         </div>
       </SidebarHeader>
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 px-5">Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-widest text-white/15 px-5">Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {userNavItems.map((item) => {
@@ -68,7 +67,7 @@ export function AppSidebar() {
 
         {user?.isAdmin && (
           <SidebarGroup>
-            <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 px-5">Administration</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-widest text-white/15 px-5">Administration</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {adminNavItems.map((item) => {
@@ -90,21 +89,21 @@ export function AppSidebar() {
         )}
       </SidebarContent>
 
-      <SidebarFooter className="p-4 border-t border-sidebar-border">
+      <SidebarFooter className="p-4" style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
         <div className="flex items-center gap-3">
-          <Avatar className="w-8 h-8">
+          <Avatar className="w-8 h-8" style={{ boxShadow: '0 0 0 2px rgba(185,28,28,0.15)' }}>
             <AvatarFallback className="text-xs font-bold" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)', color: '#fff' }}>
               {initials}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold truncate text-sidebar-foreground">{user?.name || "Anonymous"}</p>
-            <p className="text-[10px] text-muted-foreground font-mono font-semibold">{user?.userId}</p>
+            <p className="text-[10px] text-white/20 font-mono font-semibold">{user?.userId}</p>
           </div>
           {user?.isAdmin && <Badge variant="secondary" className="text-[9px] shrink-0 font-bold">Admin</Badge>}
-          <Button size="icon" variant="ghost" onClick={logout} data-testid="button-logout" className="shrink-0 w-8 h-8">
+          <button onClick={logout} data-testid="button-logout" className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-white/25 hover:text-white/60 transition-colors" style={{ background: 'rgba(255,255,255,0.04)' }}>
             <LogOut className="w-4 h-4" />
-          </Button>
+          </button>
         </div>
       </SidebarFooter>
     </Sidebar>
