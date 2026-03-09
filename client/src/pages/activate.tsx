@@ -39,9 +39,9 @@ export default function ActivatePage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <div className="bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 px-6 pt-10 pb-8 md:hidden relative overflow-hidden">
+      <div className="bg-gradient-to-br from-red-900 via-red-800 to-orange-950 px-6 pt-10 pb-8 md:hidden relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
-          <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-violet-500 blur-3xl" />
+          <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-red-500 blur-3xl" />
         </div>
         <div className="relative">
           <div className="flex items-center gap-2.5 mb-5">
@@ -58,7 +58,7 @@ export default function ActivatePage() {
       <div className="flex-1 flex items-start md:items-center justify-center px-5 py-6 md:p-8">
         <div className="w-full max-w-md">
           <div className="hidden md:flex items-center gap-3 mb-10">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-purple-700 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-orange-700 flex items-center justify-center">
               <Zap className="w-6 h-6 text-white" />
             </div>
             <span className="text-2xl font-bold">LottoChain</span>

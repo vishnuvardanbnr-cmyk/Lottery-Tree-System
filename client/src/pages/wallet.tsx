@@ -26,7 +26,7 @@ const TX_COLORS: Record<string, string> = {
   debit: "text-red-500",
   prize: "text-amber-500",
   purchase: "text-blue-500",
-  commission: "text-violet-500",
+  commission: "text-orange-500",
 };
 
 const TX_BG: Record<string, string> = {
@@ -34,7 +34,7 @@ const TX_BG: Record<string, string> = {
   debit: "bg-red-500/10",
   prize: "bg-amber-500/10",
   purchase: "bg-blue-500/10",
-  commission: "bg-violet-500/10",
+  commission: "bg-orange-500/10",
 };
 
 export default function WalletPage() {
@@ -54,9 +54,9 @@ export default function WalletPage() {
 
   return (
     <div className="space-y-5 max-w-4xl mx-auto">
-      <div className="bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 px-4 pt-5 pb-6 md:px-6 md:pt-6 md:pb-8 md:mx-6 md:mt-6 md:rounded-2xl relative overflow-hidden glow-purple">
+      <div className="bg-gradient-to-br from-red-900 via-red-800 to-orange-950 px-4 pt-5 pb-6 md:px-6 md:pt-6 md:pb-8 md:mx-6 md:mt-6 md:rounded-2xl relative overflow-hidden glow-red">
         <div className="absolute inset-0 opacity-10">
-          <div className="absolute -top-10 right-0 w-40 h-40 rounded-full bg-violet-500 blur-3xl" />
+          <div className="absolute -top-10 right-0 w-40 h-40 rounded-full bg-red-500 blur-3xl" />
           <div className="absolute bottom-0 -left-10 w-48 h-48 rounded-full bg-amber-400 blur-3xl" />
         </div>
         <div className="relative">

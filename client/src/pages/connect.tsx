@@ -63,9 +63,9 @@ export default function ConnectPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col lg:flex-row">
-      <div className="hidden lg:flex flex-col justify-between w-1/2 bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 p-12 relative overflow-hidden">
+      <div className="hidden lg:flex flex-col justify-between w-1/2 bg-gradient-to-br from-red-900 via-red-800 to-orange-950 p-12 relative overflow-hidden">
         <div className="absolute inset-0 opacity-15">
-          <div className="absolute top-20 left-10 w-64 h-64 rounded-full bg-violet-500 blur-3xl" />
+          <div className="absolute top-20 left-10 w-64 h-64 rounded-full bg-red-500 blur-3xl" />
           <div className="absolute bottom-20 right-10 w-80 h-80 rounded-full bg-amber-400 blur-3xl" />
         </div>
         <div className="relative flex items-center gap-3">
@@ -77,7 +77,7 @@ export default function ConnectPage() {
         <div className="relative">
           <h1 className="text-5xl font-bold text-white mb-6 leading-tight">
             The Future of<br />
-            <span className="text-yellow-300">Decentralized</span><br />
+            <span className="text-amber-300">Decentralized</span><br />
             Lottery
           </h1>
           <p className="text-white/80 text-lg mb-10 max-w-sm">
@@ -90,7 +90,7 @@ export default function ConnectPage() {
               { icon: Users, label: "Community", sub: "10-level rewards" },
             ].map((feature) => (
               <div key={feature.label} className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/5">
-                <feature.icon className="w-5 h-5 text-yellow-300 mb-2" />
+                <feature.icon className="w-5 h-5 text-amber-300 mb-2" />
                 <p className="text-white font-semibold text-sm">{feature.label}</p>
                 <p className="text-white/60 text-xs">{feature.sub}</p>
               </div>
@@ -103,9 +103,9 @@ export default function ConnectPage() {
       </div>
 
       <div className="lg:hidden relative overflow-hidden">
-        <div className="bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 px-6 pt-12 pb-10 relative">
+        <div className="bg-gradient-to-br from-red-900 via-red-800 to-orange-950 px-6 pt-12 pb-10 relative">
           <div className="absolute inset-0 opacity-15">
-            <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-violet-500 blur-3xl" />
+            <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-red-500 blur-3xl" />
             <div className="absolute bottom-0 right-0 w-48 h-48 rounded-full bg-amber-400 blur-3xl" />
           </div>
           <div className="relative">
@@ -117,7 +117,7 @@ export default function ConnectPage() {
             </div>
             <h1 className="text-3xl font-bold text-white mb-2 leading-snug">
               Decentralized<br />
-              <span className="text-yellow-300">Lottery Platform</span>
+              <span className="text-amber-300">Lottery Platform</span>
             </h1>
             <p className="text-white/70 text-sm max-w-xs">
               Fair, transparent, and powered by blockchain. Win big with verifiable randomness.

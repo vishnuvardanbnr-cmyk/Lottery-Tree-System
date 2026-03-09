@@ -119,7 +119,7 @@ export default function LotteryDetailPage() {
 
       {isActive && (
         <Card className="border-primary/20 overflow-hidden lg:hidden">
-          <div className="bg-gradient-to-r from-violet-900/30 to-purple-900/20 px-4 py-3 border-b border-violet-500/10">
+          <div className="bg-gradient-to-r from-red-900/30 to-orange-900/20 px-4 py-3 border-b border-red-500/10">
             <CardTitle className="text-sm">Buy Ticket</CardTitle>
             <p className="text-[11px] text-muted-foreground mt-0.5">
               {lottery.type === "random"

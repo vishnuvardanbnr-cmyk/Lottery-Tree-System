@@ -67,6 +67,16 @@ A professional web3 lottery platform with decentralized lottery management, refe
 - `safe-area-bottom` CSS class for iOS notch support
 - `scrollbar-hide` utility class for clean scroll containers
 
+## Theme
+- Dark red/gold crypto theme (WinXpress-inspired)
+- Background: HSL(0 25% 6%), Primary: HSL(0 80% 50%)
+- Gradients: `from-red-900 via-red-800 to-orange-950`
+- Glow classes: `.glow-red`, `.glow-red-lg`, `.glow-gold`
+- Decorative blurs: `bg-red-500` and `bg-amber-400`
+- Icon backgrounds: `from-red-600/30 to-orange-600/30`
+- Hero accent text: `text-amber-300`
+- Buy ticket CTA: `bg-amber-500 text-white hover:bg-amber-600`
+
 ## Development Notes
 - User ID header `x-user-id` is used for authentication
 - Admin auth via `x-user-id` + DB check for `isAdmin: true`
