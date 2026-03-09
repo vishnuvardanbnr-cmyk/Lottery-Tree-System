@@ -447,8 +447,8 @@ export async function registerRoutes(
   app.post("/api/admin/lotteries/:id/draw", async (req, res) => {
     try {
       if (!(await requireAdmin(req, res))) return;
-      const { presetWinnerId } = req.body;
-      const result = await storage.drawLottery(req.params.id, presetWinnerId);
+      const { presetWinnerId, presetWinnerIds } = req.body;
+      const result = await storage.drawLottery(req.params.id, presetWinnerId, presetWinnerIds);
       res.json(result);
     } catch (err: any) {
       res.status(500).json({ message: err.message });

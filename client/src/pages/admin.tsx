@@ -176,6 +176,7 @@ function AdminLotteries({ adminId }: { adminId: string }) {
   const [botLottery, setBotLottery] = useState<Lottery | null>(null);
   const [botCount, setBotCount] = useState(5);
   const [presetWinnerId, setPresetWinnerId] = useState("");
+  const [presetWinnerIds, setPresetWinnerIds] = useState<string[]>([]);
   const [lotteryPage, setLotteryPage] = useState(1);
   const [newLottery, setNewLottery] = useState({
     title: "",
@@ -236,12 +237,20 @@ function AdminLotteries({ adminId }: { adminId: string }) {
     }
   };
 
+  const openDrawDialog = (lottery: Lottery) => {
+    const count = lottery.numberOfWinners || 1;
+    setPresetWinnerIds(Array(count).fill(""));
+    setPresetWinnerId("");
+    setDrawingLottery(lottery);
+  };
+
   const drawLottery = async () => {
     if (!drawingLottery) return;
     setIsSubmitting(true);
     try {
+      const filteredIds = presetWinnerIds.filter(id => id.trim());
       const res = await apiRequest("POST", `/api/admin/lotteries/${drawingLottery.id}/draw`, {
-        presetWinnerId: presetWinnerId || undefined,
+        presetWinnerIds: filteredIds.length > 0 ? filteredIds : undefined,
       });
       const data = await res.json();
       queryClient.invalidateQueries({ queryKey: ["/api/admin/lotteries"] });
@@ -252,7 +261,7 @@ function AdminLotteries({ adminId }: { adminId: string }) {
       const winnerNames = data.winners?.map((w: any) => w.ticket?.ticketNumber || "N/A").join(", ") || "N/A";
       toast({ title: `Draw complete! ${winnerCount} winner(s): ${winnerNames}` });
       setDrawingLottery(null);
-      setPresetWinnerId("");
+      setPresetWinnerIds([]);
     } catch (err: any) {
       toast({ title: "Draw failed", description: err.message, variant: "destructive" });
     } finally {
@@ -424,24 +433,36 @@ function AdminLotteries({ adminId }: { adminId: string }) {
 
       {/* Draw Dialog */}
       <Dialog open={!!drawingLottery} onOpenChange={() => setDrawingLottery(null)}>
-        <DialogContent>
+        <DialogContent className="max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Draw Winner — {drawingLottery?.title}</DialogTitle>
+            <DialogTitle>Draw Winners — {drawingLottery?.title}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Draw a winner randomly from all ticket holders, or preset a specific winner by their User ID.
+              {drawingLottery?.numberOfWinners && drawingLottery.numberOfWinners > 1
+                ? `This lottery has ${drawingLottery.numberOfWinners} winner slots. You can preset each winner by User ID or leave empty for random selection.`
+                : "Draw a winner randomly from all ticket holders, or preset a specific winner by their User ID."}
             </p>
-            <div className="space-y-2">
-              <Label>Preset Winner User ID (Optional)</Label>
-              <Input
-                placeholder="Leave empty for random draw"
-                value={presetWinnerId}
-                onChange={(e) => setPresetWinnerId(e.target.value)}
-                data-testid="input-preset-winner"
-              />
+            <div className="space-y-3">
+              {presetWinnerIds.map((id, index) => (
+                <div key={index} className="space-y-1">
+                  <Label className="text-sm">
+                    Winner #{index + 1} — User ID (Optional)
+                  </Label>
+                  <Input
+                    placeholder="Leave empty for random"
+                    value={id}
+                    onChange={(e) => {
+                      const updated = [...presetWinnerIds];
+                      updated[index] = e.target.value;
+                      setPresetWinnerIds(updated);
+                    }}
+                    data-testid={`input-preset-winner-${index}`}
+                  />
+                </div>
+              ))}
               <p className="text-xs text-muted-foreground">
-                If specified, this user must have a ticket in this lottery
+                If specified, the user must have a ticket in this lottery. Empty slots will be drawn randomly.
               </p>
             </div>
             <div className="flex gap-2">
@@ -564,7 +585,7 @@ function AdminLotteries({ adminId }: { adminId: string }) {
                                 </Button>
                                 <Button
                                   size="sm"
-                                  onClick={() => setDrawingLottery(lottery)}
+                                  onClick={() => openDrawDialog(lottery)}
                                   data-testid={`button-draw-${lottery.id}`}
                                 >
                                   <Trophy className="w-3.5 h-3.5 mr-1" />

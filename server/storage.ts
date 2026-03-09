@@ -429,7 +429,7 @@ export class DatabaseStorage implements IStorage {
     return ticket;
   }
 
-  async drawLottery(lotteryId: string, presetWinnerId?: string): Promise<{ winners: { user: User; ticket: LotteryTicket }[] }> {
+  async drawLottery(lotteryId: string, presetWinnerId?: string, presetWinnerIds?: string[]): Promise<{ winners: { user: User; ticket: LotteryTicket }[] }> {
     const lottery = await this.getLottery(lotteryId);
     if (!lottery) throw new Error("Lottery not found");
 
@@ -451,9 +451,15 @@ export class DatabaseStorage implements IStorage {
     const usedTicketIds = new Set<string>();
     const prizePerWinner = (parseFloat(lottery.prizePool) / actualWinnerCount).toFixed(8);
 
-    if (presetWinnerId) {
-      const presetTickets = allTickets.filter(t => t.userId === presetWinnerId);
-      if (presetTickets.length === 0) throw new Error("Preset winner has no ticket");
+    const presetIds = presetWinnerIds?.filter(id => id && id.trim()) || [];
+    if (!presetIds.length && presetWinnerId) {
+      presetIds.push(presetWinnerId);
+    }
+
+    for (const pid of presetIds) {
+      if (winnerResults.length >= actualWinnerCount) break;
+      const presetTickets = allTickets.filter(t => t.userId === pid && !usedTicketIds.has(t.id));
+      if (presetTickets.length === 0) throw new Error(`Preset winner ${pid} has no ticket in this lottery`);
       const presetTicket = presetTickets[0];
       const winner = await this.getUser(presetTicket.userId);
       if (!winner) throw new Error("Winner user not found");
