@@ -53,6 +53,15 @@ A professional web3 lottery platform with decentralized lottery management, refe
 - `DATABASE_URL` - PostgreSQL connection string (auto-provisioned)
 - `SESSION_SECRET` - Session secret
 
+## Mobile-First Design
+- Bottom navigation bar on mobile (Home, Lottery, Wallet, Team, Support)
+- Gradient hero sections on mobile for Dashboard, Wallet, Team, Profile, Connect, Activate, Profile Setup
+- Responsive padding: `px-4 py-5` mobile, `p-6` desktop
+- `pb-20` on main content to account for bottom nav
+- Admin tabs horizontally scrollable on mobile
+- `safe-area-bottom` CSS class for iOS notch support
+- `scrollbar-hide` utility class for clean scroll containers
+
 ## Development Notes
 - User ID header `x-user-id` is used for authentication
 - Admin auth via `x-user-id` + DB check for `isAdmin: true`

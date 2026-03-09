@@ -74,108 +74,119 @@ export default function ProfileSetupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-8">
-      <div className="w-full max-w-lg">
-        <div className="flex items-center gap-3 mb-10">
-          <div className="w-10 h-10 rounded-md bg-primary flex items-center justify-center">
-            <Zap className="w-6 h-6 text-primary-foreground" />
-          </div>
-          <span className="text-2xl font-bold">LottoChain</span>
+    <div className="min-h-screen bg-background flex flex-col">
+      <div className="bg-gradient-to-br from-primary via-primary/95 to-purple-800 px-6 pt-10 pb-8 md:hidden relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-white blur-3xl" />
         </div>
-
-        <div className="mb-6">
-          <div className="flex items-center gap-2 mb-1">
-            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-              <User className="w-4 h-4 text-primary-foreground" />
+        <div className="relative">
+          <div className="flex items-center gap-2.5 mb-5">
+            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+              <Zap className="w-4.5 h-4.5 text-white" />
             </div>
-            <span className="text-sm text-muted-foreground font-medium">Step 1 of 1</span>
+            <span className="text-lg font-bold text-white tracking-tight">LottoChain</span>
           </div>
-          <h2 className="text-3xl font-bold">Set up your profile</h2>
-          <p className="text-muted-foreground mt-1">
-            Tell us a bit about yourself to complete your account
-          </p>
+          <h1 className="text-2xl font-bold text-white">Set Up Profile</h1>
+          <p className="text-white/60 text-sm mt-1">Complete your account to get started</p>
         </div>
+      </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Personal Information</CardTitle>
-            <CardDescription>
-              This information will be used for your account identification and notifications.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <div className="space-y-2">
-              <Label htmlFor="name">Full Name *</Label>
-              <Input
-                id="name"
-                placeholder="John Doe"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                data-testid="input-name"
-              />
+      <div className="flex-1 flex items-start md:items-center justify-center px-5 py-6 md:p-8">
+        <div className="w-full max-w-lg">
+          <div className="hidden md:block mb-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-purple-700 flex items-center justify-center">
+                <Zap className="w-6 h-6 text-white" />
+              </div>
+              <span className="text-2xl font-bold">LottoChain</span>
             </div>
+            <h2 className="text-3xl font-bold">Set up your profile</h2>
+            <p className="text-muted-foreground mt-1">
+              Tell us about yourself to complete your account
+            </p>
+          </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="email-profile">Email Address</Label>
-              <Input
-                id="email-profile"
-                type="email"
-                placeholder="john@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                data-testid="input-profile-email"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label>Phone Number</Label>
-              <div className="flex gap-2">
-                <Select value={countryCode} onValueChange={setCountryCode}>
-                  <SelectTrigger className="w-36 shrink-0" data-testid="select-country-code">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {COUNTRY_CODES.map((c) => (
-                      <SelectItem key={c.code + c.country} value={c.code}>
-                        {c.country} {c.code}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base">Personal Information</CardTitle>
+              <CardDescription className="text-xs">
+                Used for account identification and notifications
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-sm">Full Name *</Label>
                 <Input
-                  placeholder="Phone number"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-                  data-testid="input-phone"
+                  placeholder="John Doe"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="h-10"
+                  data-testid="input-name"
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
-                Either email or phone is required
-              </p>
-            </div>
 
-            {user?.userId && (
-              <div className="p-3 bg-muted/50 rounded-md flex items-center gap-3">
-                <CheckCircle className="w-5 h-5 text-green-500 shrink-0" />
-                <div>
-                  <p className="text-xs text-muted-foreground">Your User ID</p>
-                  <p className="font-mono font-bold text-foreground">{user.userId}</p>
-                </div>
+              <div className="space-y-2">
+                <Label className="text-sm">Email Address</Label>
+                <Input
+                  type="email"
+                  placeholder="john@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="h-10"
+                  data-testid="input-profile-email"
+                />
               </div>
-            )}
 
-            <Button
-              onClick={handleSave}
-              disabled={isSaving}
-              className="w-full"
-              size="lg"
-              data-testid="button-save-profile"
-            >
-              {isSaving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-              {isSaving ? "Saving..." : "Complete Setup"}
-            </Button>
-          </CardContent>
-        </Card>
+              <div className="space-y-2">
+                <Label className="text-sm">Phone Number</Label>
+                <div className="flex gap-2">
+                  <Select value={countryCode} onValueChange={setCountryCode}>
+                    <SelectTrigger className="w-28 shrink-0 h-10" data-testid="select-country-code">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {COUNTRY_CODES.map((c) => (
+                        <SelectItem key={c.code + c.country} value={c.code}>
+                          {c.country} {c.code}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Input
+                    placeholder="Phone number"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+                    className="h-10"
+                    data-testid="input-phone"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Either email or phone is required
+                </p>
+              </div>
+
+              {user?.userId && (
+                <div className="p-3 bg-muted/40 rounded-xl flex items-center gap-3">
+                  <CheckCircle className="w-5 h-5 text-emerald-500 shrink-0" />
+                  <div>
+                    <p className="text-[11px] text-muted-foreground">Your User ID</p>
+                    <p className="font-mono font-bold text-foreground">{user.userId}</p>
+                  </div>
+                </div>
+              )}
+
+              <Button
+                onClick={handleSave}
+                disabled={isSaving}
+                className="w-full h-11 font-semibold"
+                data-testid="button-save-profile"
+              >
+                {isSaving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                {isSaving ? "Saving..." : "Complete Setup"}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

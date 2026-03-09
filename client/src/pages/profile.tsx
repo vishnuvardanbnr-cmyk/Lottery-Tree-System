@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
-import { Loader2, User, Shield, Copy, Wallet } from "lucide-react";
+import { Loader2, Copy, Wallet, LogOut } from "lucide-react";
 
 const COUNTRY_CODES = [
   { code: "+1", name: "US +1" }, { code: "+44", name: "GB +44" },
@@ -23,7 +23,7 @@ const COUNTRY_CODES = [
 ];
 
 export default function ProfilePage() {
-  const { user, setUser } = useAuth();
+  const { user, setUser, logout } = useAuth();
   const { toast } = useToast();
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || "");
@@ -60,127 +60,110 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="p-6 space-y-6 max-w-3xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold">Profile</h1>
-        <p className="text-muted-foreground">Manage your account information</p>
-      </div>
-
-      {/* Profile Header */}
-      <Card>
-        <CardContent className="p-6">
-          <div className="flex items-center gap-5">
-            <Avatar className="w-16 h-16">
+    <div className="px-4 py-5 md:p-6 space-y-5 max-w-3xl mx-auto">
+      <Card className="overflow-hidden">
+        <div className="bg-gradient-to-r from-primary/80 via-primary to-purple-700 h-20 md:h-24 relative">
+          <div className="absolute inset-0 opacity-10">
+            <div className="absolute -top-10 right-10 w-32 h-32 rounded-full bg-white blur-2xl" />
+          </div>
+        </div>
+        <CardContent className="p-4 md:p-6 -mt-8 relative">
+          <div className="flex items-end gap-4 mb-4">
+            <Avatar className="w-16 h-16 border-4 border-background shadow-lg">
               <AvatarFallback className="bg-primary text-primary-foreground text-xl font-bold">
                 {initials}
               </AvatarFallback>
             </Avatar>
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 pb-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-xl font-bold">{user?.name || "Anonymous"}</h2>
-                {user?.isAdmin && <Badge variant="default">Admin</Badge>}
-                <Badge variant={user?.status === "active" ? "default" : "secondary"}>
-                  {user?.status}
-                </Badge>
+                <h2 className="text-lg font-bold truncate">{user?.name || "Anonymous"}</h2>
+                {user?.isAdmin && <Badge variant="default" className="text-[10px]">Admin</Badge>}
               </div>
-              <p className="text-muted-foreground text-sm">{user?.email || "No email"}</p>
+              <p className="text-muted-foreground text-xs truncate">{user?.email || "No email"}</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-muted/40 rounded-xl p-3">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">User ID</p>
+              <div className="flex items-center gap-1 mt-1">
+                <p className="font-mono font-bold text-sm">{user?.userId}</p>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-6 h-6"
+                  onClick={() => copy(user?.userId || "", "User ID")}
+                  data-testid="button-copy-userid"
+                >
+                  <Copy className="w-3 h-3" />
+                </Button>
+              </div>
+            </div>
+            <div className="bg-muted/40 rounded-xl p-3">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">Referral</p>
+              <div className="flex items-center gap-1 mt-1">
+                <p className="font-mono font-bold text-sm">{user?.referralCode}</p>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="w-6 h-6"
+                  onClick={() => copy(user?.referralCode || "", "Referral code")}
+                  data-testid="button-copy-referral-profile"
+                >
+                  <Copy className="w-3 h-3" />
+                </Button>
+              </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Account Info */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground mb-1">User ID</p>
-            <div className="flex items-center gap-2">
-              <p className="font-mono font-bold text-lg">{user?.userId}</p>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => copy(user?.userId || "", "User ID")}
-                data-testid="button-copy-userid"
-              >
-                <Copy className="w-3 h-3" />
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground mb-1">Referral Code</p>
-            <div className="flex items-center gap-2">
-              <p className="font-mono font-bold text-lg">{user?.referralCode}</p>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => copy(user?.referralCode || "", "Referral code")}
-                data-testid="button-copy-referral-profile"
-              >
-                <Copy className="w-3 h-3" />
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
       {user?.walletAddress && (
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3.5">
             <div className="flex items-center gap-2 mb-1">
-              <Wallet className="w-4 h-4 text-muted-foreground" />
-              <p className="text-xs text-muted-foreground">Connected Wallet</p>
+              <Wallet className="w-3.5 h-3.5 text-muted-foreground" />
+              <p className="text-[11px] text-muted-foreground font-medium">Connected Wallet</p>
             </div>
-            <div className="flex items-center gap-2">
-              <p className="font-mono text-sm break-all">{user.walletAddress}</p>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => copy(user.walletAddress || "", "Wallet address")}
-                className="shrink-0"
-              >
-                <Copy className="w-3 h-3" />
-              </Button>
-            </div>
+            <p className="font-mono text-xs break-all text-foreground/80">{user.walletAddress}</p>
           </CardContent>
         </Card>
       )}
 
-      {/* Edit Form */}
       <Card>
-        <CardHeader>
-          <CardTitle>Edit Information</CardTitle>
-          <CardDescription>Update your personal details</CardDescription>
+        <CardHeader className="px-4 py-3 md:px-6 md:py-4">
+          <CardTitle className="text-sm font-semibold">Edit Information</CardTitle>
+          <CardDescription className="text-xs">Update your personal details</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="px-4 pb-4 md:px-6 md:pb-6 space-y-4">
           <div className="space-y-2">
-            <Label>Full Name</Label>
+            <Label className="text-sm">Full Name</Label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your full name"
+              className="h-10"
               data-testid="input-profile-name"
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Email Address</Label>
+            <Label className="text-sm">Email Address</Label>
             <Input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="your@email.com"
+              className="h-10"
               data-testid="input-profile-email-edit"
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Phone Number</Label>
+            <Label className="text-sm">Phone Number</Label>
             <div className="flex gap-2">
               <Select value={countryCode} onValueChange={setCountryCode}>
-                <SelectTrigger className="w-32 shrink-0" data-testid="select-country-code-profile">
+                <SelectTrigger className="w-28 shrink-0 h-10" data-testid="select-country-code-profile">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -193,6 +176,7 @@ export default function ProfilePage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                 placeholder="Phone number"
+                className="h-10"
                 data-testid="input-profile-phone"
               />
             </div>
@@ -201,6 +185,7 @@ export default function ProfilePage() {
           <Button
             onClick={handleSave}
             disabled={isSaving}
+            className="w-full h-10"
             data-testid="button-save-profile-edit"
           >
             {isSaving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
@@ -208,6 +193,16 @@ export default function ProfilePage() {
           </Button>
         </CardContent>
       </Card>
+
+      <Button
+        variant="outline"
+        className="w-full h-10 text-destructive hover:text-destructive"
+        onClick={logout}
+        data-testid="button-logout-profile"
+      >
+        <LogOut className="w-4 h-4 mr-2" />
+        Sign Out
+      </Button>
     </div>
   );
 }

@@ -61,49 +61,51 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto">
+    <div className="px-4 py-5 md:p-6 space-y-5 max-w-7xl mx-auto">
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-md bg-primary/10 flex items-center justify-center">
+        <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center">
           <Shield className="w-4 h-4 text-primary" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold">Admin Panel</h1>
-          <p className="text-muted-foreground">Manage all aspects of the platform</p>
+          <h1 className="text-xl md:text-2xl font-bold">Admin Panel</h1>
+          <p className="text-xs md:text-sm text-muted-foreground">Manage the platform</p>
         </div>
       </div>
 
       <AdminStats />
 
       <Tabs defaultValue="lotteries">
-        <TabsList className="flex-wrap h-auto gap-1">
-          <TabsTrigger value="lotteries">
-            <Ticket className="w-3.5 h-3.5 mr-1.5" />
-            Lotteries
-          </TabsTrigger>
-          <TabsTrigger value="users">
-            <Users className="w-3.5 h-3.5 mr-1.5" />
-            Users
-          </TabsTrigger>
-          <TabsTrigger value="support">
-            <HeadphonesIcon className="w-3.5 h-3.5 mr-1.5" />
-            Support
-          </TabsTrigger>
-          <TabsTrigger value="smtp">
-            <Mail className="w-3.5 h-3.5 mr-1.5" />
-            SMTP
-          </TabsTrigger>
-        </TabsList>
+        <div className="overflow-x-auto scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0">
+          <TabsList className="w-max md:w-auto h-10 gap-0.5">
+            <TabsTrigger value="lotteries" className="text-xs md:text-sm px-3">
+              <Ticket className="w-3.5 h-3.5 mr-1.5" />
+              Lotteries
+            </TabsTrigger>
+            <TabsTrigger value="users" className="text-xs md:text-sm px-3">
+              <Users className="w-3.5 h-3.5 mr-1.5" />
+              Users
+            </TabsTrigger>
+            <TabsTrigger value="support" className="text-xs md:text-sm px-3">
+              <HeadphonesIcon className="w-3.5 h-3.5 mr-1.5" />
+              Support
+            </TabsTrigger>
+            <TabsTrigger value="smtp" className="text-xs md:text-sm px-3">
+              <Mail className="w-3.5 h-3.5 mr-1.5" />
+              SMTP
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
-        <TabsContent value="lotteries" className="mt-6">
+        <TabsContent value="lotteries" className="mt-4 md:mt-6">
           <AdminLotteries adminId={user.id} />
         </TabsContent>
-        <TabsContent value="users" className="mt-6">
+        <TabsContent value="users" className="mt-4 md:mt-6">
           <AdminUsers />
         </TabsContent>
-        <TabsContent value="support" className="mt-6">
+        <TabsContent value="support" className="mt-4 md:mt-6">
           <AdminSupport adminId={user.id} />
         </TabsContent>
-        <TabsContent value="smtp" className="mt-6">
+        <TabsContent value="smtp" className="mt-4 md:mt-6">
           <AdminSmtp />
         </TabsContent>
       </Tabs>
@@ -125,9 +127,9 @@ function AdminStats() {
 
   const items = [
     { label: "Total Users", value: stats?.totalUsers, icon: Users, color: "text-blue-500", bg: "bg-blue-500/10" },
-    { label: "Active Users", value: stats?.activeUsers, icon: UserCheck, color: "text-green-500", bg: "bg-green-500/10" },
-    { label: "Total Lotteries", value: stats?.totalLotteries, icon: Ticket, color: "text-purple-500", bg: "bg-purple-500/10" },
-    { label: "Active Lotteries", value: stats?.activeLotteries, icon: Play, color: "text-yellow-500", bg: "bg-yellow-500/10" },
+    { label: "Active Users", value: stats?.activeUsers, icon: UserCheck, color: "text-emerald-500", bg: "bg-emerald-500/10" },
+    { label: "Total Lotteries", value: stats?.totalLotteries, icon: Ticket, color: "text-violet-500", bg: "bg-violet-500/10" },
+    { label: "Active Lotteries", value: stats?.activeLotteries, icon: Play, color: "text-amber-500", bg: "bg-amber-500/10" },
     { label: "Tickets Sold", value: stats?.totalTicketsSold, icon: DollarSign, color: "text-orange-500", bg: "bg-orange-500/10" },
     { label: "Prize Pool", value: stats?.totalPrizePool ? `${parseFloat(stats.totalPrizePool).toFixed(2)} USDT` : "0 USDT", icon: Trophy, color: "text-red-500", bg: "bg-red-500/10" },
   ];
@@ -137,15 +139,15 @@ function AdminStats() {
       {items.map((item) => (
         <Card key={item.label}>
           <CardContent className="p-3">
-            <div className={`w-7 h-7 rounded-md ${item.bg} flex items-center justify-center mb-2`}>
-              <item.icon className={`w-3.5 h-3.5 ${item.color}`} />
+            <div className={`w-6 h-6 md:w-7 md:h-7 rounded-lg ${item.bg} flex items-center justify-center mb-2`}>
+              <item.icon className={`w-3 h-3 md:w-3.5 md:h-3.5 ${item.color}`} />
             </div>
             {isLoading ? (
-              <Skeleton className="h-6 w-16" />
+              <Skeleton className="h-5 w-14" />
             ) : (
-              <p className="text-lg font-bold">{item.value ?? 0}</p>
+              <p className="text-base md:text-lg font-bold leading-none">{item.value ?? 0}</p>
             )}
-            <p className="text-xs text-muted-foreground">{item.label}</p>
+            <p className="text-[10px] md:text-xs text-muted-foreground mt-0.5">{item.label}</p>
           </CardContent>
         </Card>
       ))}
