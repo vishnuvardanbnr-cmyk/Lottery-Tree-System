@@ -394,7 +394,11 @@ export async function registerRoutes(
     try {
       if (!(await requireAdmin(req, res))) return;
       const adminId = req.headers["x-user-id"] as string;
-      const lottery = await storage.createLottery({ ...req.body, adminId });
+      const body = { ...req.body, adminId };
+      if (body.drawDate && typeof body.drawDate === "string") {
+        body.drawDate = new Date(body.drawDate);
+      }
+      const lottery = await storage.createLottery(body);
       res.json(lottery);
     } catch (err: any) {
       res.status(500).json({ message: err.message });
@@ -404,7 +408,11 @@ export async function registerRoutes(
   app.put("/api/admin/lotteries/:id", async (req, res) => {
     try {
       if (!(await requireAdmin(req, res))) return;
-      const lottery = await storage.updateLottery(req.params.id, req.body);
+      const body = { ...req.body };
+      if (body.drawDate && typeof body.drawDate === "string") {
+        body.drawDate = new Date(body.drawDate);
+      }
+      const lottery = await storage.updateLottery(req.params.id, body);
       res.json(lottery);
     } catch (err: any) {
       res.status(500).json({ message: err.message });
