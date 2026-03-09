@@ -18,7 +18,7 @@ A professional web3 lottery platform with decentralized lottery management, refe
 - Two lottery types: Random ticket (system generates 3-digit number 100-999) and Custom ticket (user chooses 100-999)
 - Multiple winners per lottery (admin selects numberOfWinners + drawDate when creating)
 - Level commission system: admin sets L1-L10 commission % on ticket purchases, auto-distributed to upline
-- Admin panel with full control (create/manage lotteries, users, support, SMTP, level commissions)
+- Admin panel with full control (create/manage lotteries, users, support, SMTP, level commissions, credit/debit balance, view-as-user impersonation)
 - Admin can preset winner, add bot tickets to fill draws
 - Dashboard displays latest active lottery with countdown timer to draw date
 - Team page: Direct Sponsors tab + Level-wise Team View (accordion) + WhatsApp share

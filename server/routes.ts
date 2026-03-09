@@ -380,6 +380,28 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/admin/users/:id/debit", async (req, res) => {
+    try {
+      if (!(await requireAdmin(req, res))) return;
+      const { amount, description } = req.body;
+      const parsedAmount = parseFloat(amount);
+      if (!amount || isNaN(parsedAmount) || !isFinite(parsedAmount) || parsedAmount <= 0) {
+        return res.status(400).json({ message: "Amount must be a positive number" });
+      }
+      const user = await storage.getUser(req.params.id);
+      if (!user) return res.status(404).json({ message: "User not found" });
+      if (parseFloat(user.walletBalance) < parsedAmount) {
+        return res.status(400).json({ message: "Insufficient balance" });
+      }
+      await storage.updateBalance(req.params.id, String(parsedAmount), false);
+      await storage.addTransaction(req.params.id, String(parsedAmount), "debit", description || "Admin debit");
+      const updated = await storage.getUser(req.params.id);
+      res.json(updated);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
+  });
+
   app.get("/api/admin/lotteries", async (req, res) => {
     try {
       if (!(await requireAdmin(req, res))) return;

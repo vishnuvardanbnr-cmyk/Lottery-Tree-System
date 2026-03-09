@@ -20,9 +20,34 @@ import ProfilePage from "@/pages/profile";
 import AdminPage from "@/pages/admin";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Zap } from "lucide-react";
+import { Zap, LogOut } from "lucide-react";
 import { Link } from "wouter";
 import { MobileNav } from "@/components/mobile-nav";
+
+function AdminViewBanner() {
+  const adminId = localStorage.getItem("lc_admin_original_id");
+  if (!adminId) return null;
+
+  const exitViewMode = () => {
+    localStorage.setItem("lc_user_id", adminId);
+    localStorage.removeItem("lc_admin_original_id");
+    window.location.href = "/admin";
+  };
+
+  return (
+    <div className="bg-amber-500 text-white text-center py-2 px-4 flex items-center justify-center gap-3 text-sm font-medium z-[100] relative" data-testid="banner-admin-view">
+      <span>You are viewing this account as admin</span>
+      <button
+        onClick={exitViewMode}
+        className="inline-flex items-center gap-1.5 bg-white/20 hover:bg-white/30 rounded-md px-3 py-1 text-xs font-bold transition-colors"
+        data-testid="button-exit-view-mode"
+      >
+        <LogOut className="w-3 h-3" />
+        Return to Admin
+      </button>
+    </div>
+  );
+}
 
 const AUTH_ROUTES = ["/", "/profile-setup"];
 
@@ -63,7 +88,9 @@ function AppContent() {
 
     return (
       <SidebarProvider style={{ "--sidebar-width": "16rem", "--sidebar-width-icon": "3.5rem" } as React.CSSProperties}>
-        <div className="flex h-screen w-full overflow-hidden bg-background">
+        <div className="flex flex-col h-screen w-full overflow-hidden bg-background">
+          <AdminViewBanner />
+          <div className="flex flex-1 overflow-hidden">
           <AppSidebar />
           <div className="flex flex-col flex-1 overflow-hidden">
             <header className="flex items-center gap-3 px-4 h-14 sticky top-0 z-50 bg-white border-b border-border shadow-sm">
@@ -99,6 +126,7 @@ function AppContent() {
               </Switch>
             </main>
             <MobileNav />
+          </div>
           </div>
         </div>
       </SidebarProvider>

@@ -42,6 +42,8 @@ import {
   Send,
   Percent,
   Save,
+  ArrowUpRight,
+  LogIn,
 } from "lucide-react";
 import { useLocation } from "wouter";
 
@@ -622,9 +624,13 @@ function AdminUsers() {
   const { toast } = useToast();
   const [search, setSearch] = useState("");
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [debitUser, setDebitUser] = useState<User | null>(null);
   const [creditAmount, setCreditAmount] = useState("");
   const [creditDesc, setCreditDesc] = useState("");
+  const [debitAmount, setDebitAmount] = useState("");
+  const [debitDesc, setDebitDesc] = useState("");
   const [isCrediting, setIsCrediting] = useState(false);
+  const [isDebiting, setIsDebiting] = useState(false);
   const [page, setPage] = useState(1);
 
   const { data, isLoading } = useQuery<{ users: User[]; total: number }>({
@@ -694,6 +700,35 @@ function AdminUsers() {
     }
   };
 
+  const debitUserBalance = async () => {
+    if (!debitUser || !debitAmount) return;
+    setIsDebiting(true);
+    try {
+      await apiRequest("POST", `/api/admin/users/${debitUser.id}/debit`, {
+        amount: debitAmount,
+        description: debitDesc || "Admin debit",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      toast({ title: `Deducted ${debitAmount} USDT from ${debitUser.name}` });
+      setDebitUser(null);
+      setDebitAmount("");
+      setDebitDesc("");
+    } catch (err: any) {
+      toast({ title: "Failed", description: err.message, variant: "destructive" });
+    } finally {
+      setIsDebiting(false);
+    }
+  };
+
+  const viewUserAccount = (u: User) => {
+    const adminId = localStorage.getItem("lc_user_id");
+    if (adminId) {
+      localStorage.setItem("lc_admin_original_id", adminId);
+    }
+    localStorage.setItem("lc_user_id", u.id);
+    window.location.href = "/";
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 flex-wrap">
@@ -751,6 +786,49 @@ function AdminUsers() {
         </DialogContent>
       </Dialog>
 
+      {/* Debit Dialog */}
+      <Dialog open={!!debitUser} onOpenChange={() => setDebitUser(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Debit Balance — {debitUser?.name}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="p-3 rounded-lg bg-muted/50 border border-border">
+              <p className="text-xs text-muted-foreground">Current Balance</p>
+              <p className="text-lg font-black text-foreground">{debitUser ? parseFloat(debitUser.walletBalance).toFixed(2) : "0.00"} USDT</p>
+            </div>
+            <div className="space-y-2">
+              <Label>Amount (USDT)</Label>
+              <Input
+                type="number"
+                value={debitAmount}
+                onChange={(e) => setDebitAmount(e.target.value)}
+                placeholder="10.00"
+                min="0.01"
+                step="0.01"
+                data-testid="input-debit-amount"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Input
+                value={debitDesc}
+                onChange={(e) => setDebitDesc(e.target.value)}
+                placeholder="Admin debit"
+                data-testid="input-debit-desc"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={debitUserBalance} disabled={isDebiting} variant="destructive" className="flex-1" data-testid="button-confirm-debit">
+                {isDebiting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ArrowUpRight className="w-4 h-4 mr-2" />}
+                {isDebiting ? "Deducting..." : "Debit Balance"}
+              </Button>
+              <Button variant="outline" onClick={() => setDebitUser(null)}>Cancel</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {isLoading ? (
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, i) => (
@@ -783,9 +861,28 @@ function AdminUsers() {
                     size="sm"
                     variant="outline"
                     onClick={() => setSelectedUser(u)}
+                    title="Credit balance"
                     data-testid={`button-credit-${u.userId}`}
                   >
                     <DollarSign className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setDebitUser(u)}
+                    title="Debit balance"
+                    data-testid={`button-debit-${u.userId}`}
+                  >
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => viewUserAccount(u)}
+                    title="View account"
+                    data-testid={`button-view-${u.userId}`}
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
                   </Button>
                   <Button
                     size="sm"
@@ -799,6 +896,7 @@ function AdminUsers() {
                     size="sm"
                     variant="ghost"
                     onClick={() => updateUserStatus(u.id, u.status === "active" ? "suspended" : "active")}
+                    title={u.status === "active" ? "Suspend" : "Activate"}
                   >
                     <Ban className="w-3.5 h-3.5" />
                   </Button>
@@ -806,6 +904,7 @@ function AdminUsers() {
                     size="sm"
                     variant="ghost"
                     onClick={() => deleteUser(u.id)}
+                    title="Delete user"
                     data-testid={`button-delete-user-${u.userId}`}
                   >
                     <Trash2 className="w-3.5 h-3.5 text-destructive" />
