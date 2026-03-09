@@ -31,7 +31,8 @@ A professional web3 lottery platform with decentralized lottery management, refe
 - `/profile-setup` - Profile setup
 - `/dashboard` - Main dashboard
 - `/team` - 10-level referral tree
-- `/wallet` - Balance + deposit/withdraw + transaction history  
+- `/wallet` - Balance + deposit/withdraw + recent deposits & withdrawals  
+- `/transactions` - Full transaction history with filters (all, deposits, withdrawals, purchases, prizes, commissions)
 - `/lottery` - Browse and buy lottery tickets
 - `/lottery/:id` - Lottery detail + ticket purchase
 - `/support` - Support tickets

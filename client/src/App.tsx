@@ -18,6 +18,7 @@ import LotteryDetailPage from "@/pages/lottery-detail";
 import SupportPage from "@/pages/support";
 import ProfilePage from "@/pages/profile";
 import AdminPage from "@/pages/admin";
+import TransactionsPage from "@/pages/transactions";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Zap, LogOut } from "lucide-react";
@@ -116,6 +117,7 @@ function AppContent() {
                 <Route path="/dashboard" component={DashboardPage} />
                 <Route path="/team" component={TeamPage} />
                 <Route path="/wallet" component={WalletPage} />
+                <Route path="/transactions" component={TransactionsPage} />
                 <Route path="/lottery" component={LotteryPage} />
                 <Route path="/lottery/:id" component={LotteryDetailPage} />
                 <Route path="/support" component={SupportPage} />

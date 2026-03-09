@@ -3,7 +3,7 @@ import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarHeader, SidebarFooter,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, Users, Wallet, Ticket, HeadphonesIcon, User, Shield, LogOut, Zap } from "lucide-react";
+import { LayoutDashboard, Users, Wallet, Ticket, HeadphonesIcon, User, Shield, LogOut, Zap, ArrowLeftRight } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,7 @@ const userNavItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Team", url: "/team", icon: Users },
   { title: "Wallet", url: "/wallet", icon: Wallet },
+  { title: "Transactions", url: "/transactions", icon: ArrowLeftRight },
   { title: "Lottery", url: "/lottery", icon: Ticket },
   { title: "Support", url: "/support", icon: HeadphonesIcon },
   { title: "Profile", url: "/profile", icon: User },
