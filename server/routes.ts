@@ -163,20 +163,13 @@ export async function registerRoutes(
       const active = await storage.getAllLotteries("active");
       if (active.length === 0) return res.json(null);
       const featured = active.filter(l => l.showOnDashboard);
-      if (featured.length > 0) {
-        const withDate = featured.filter(l => l.drawDate);
-        if (withDate.length > 0) {
-          withDate.sort((a, b) => new Date(a.drawDate!).getTime() - new Date(b.drawDate!).getTime());
-          return res.json(withDate[0]);
-        }
-        return res.json(featured[0]);
+      if (featured.length === 0) return res.json(null);
+      const withDate = featured.filter(l => l.drawDate);
+      if (withDate.length > 0) {
+        withDate.sort((a, b) => new Date(a.drawDate!).getTime() - new Date(b.drawDate!).getTime());
+        return res.json(withDate[0]);
       }
-      const withDrawDate = active.filter(l => l.drawDate);
-      if (withDrawDate.length > 0) {
-        withDrawDate.sort((a, b) => new Date(a.drawDate!).getTime() - new Date(b.drawDate!).getTime());
-        return res.json(withDrawDate[0]);
-      }
-      res.json(active[0]);
+      res.json(featured[0]);
     } catch (err: any) {
       res.status(500).json({ message: err.message });
     }
