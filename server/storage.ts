@@ -370,10 +370,10 @@ export class DatabaseStorage implements IStorage {
     let ticketNumber: string;
     let attempts = 0;
     do {
-      const num = Math.floor(Math.random() * 999999) + 1;
-      ticketNumber = num.toString().padStart(6, "0");
+      const num = Math.floor(Math.random() * 900) + 100;
+      ticketNumber = num.toString();
       attempts++;
-      if (attempts > 100) throw new Error("Could not generate unique ticket number");
+      if (attempts > 1000) throw new Error("Could not generate unique ticket number");
     } while (await this.isTicketNumberTaken(lotteryId, ticketNumber));
 
     return ticketNumber;

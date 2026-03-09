@@ -46,8 +46,8 @@ export default function LotteryDetailPage() {
     if (!user) return;
 
     if (lottery?.type === "custom" && customTicketNumber) {
-      if (!/^\d{6}$/.test(customTicketNumber)) {
-        toast({ title: "Ticket number must be exactly 6 digits", variant: "destructive" });
+      if (!/^\d{3}$/.test(customTicketNumber) || parseInt(customTicketNumber) < 100 || parseInt(customTicketNumber) > 999) {
+        toast({ title: "Ticket number must be 3 digits (100-999)", variant: "destructive" });
         return;
       }
     }
@@ -123,8 +123,8 @@ export default function LotteryDetailPage() {
             <CardTitle className="text-sm">Buy Ticket</CardTitle>
             <p className="text-[11px] text-muted-foreground mt-0.5">
               {lottery.type === "random"
-                ? "Random 6-digit number assigned"
-                : "Choose your 6-digit lucky number"}
+                ? "Random 3-digit number assigned (100-999)"
+                : "Choose your 3-digit lucky number (100-999)"}
             </p>
           </div>
           <CardContent className="p-4 space-y-3.5">
@@ -132,11 +132,11 @@ export default function LotteryDetailPage() {
               <div className="space-y-2">
                 <Label className="text-xs">Your Lucky Number</Label>
                 <Input
-                  placeholder="123456"
+                  placeholder="100"
                   value={customTicketNumber}
-                  onChange={(e) => setCustomTicketNumber(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  onChange={(e) => setCustomTicketNumber(e.target.value.replace(/\D/g, "").slice(0, 3))}
                   className="font-mono text-center text-xl tracking-widest h-12"
-                  maxLength={6}
+                  maxLength={3}
                   data-testid="input-ticket-number"
                 />
               </div>
@@ -259,8 +259,8 @@ export default function LotteryDetailPage() {
                 <CardTitle className="text-base">Buy Ticket</CardTitle>
                 <CardDescription className="text-xs">
                   {lottery.type === "random"
-                    ? "A random 6-digit number will be assigned"
-                    : "Choose your own 6-digit lucky number"}
+                    ? "A random 3-digit number will be assigned (100-999)"
+                    : "Choose your own 3-digit lucky number (100-999)"}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -268,11 +268,11 @@ export default function LotteryDetailPage() {
                   <div className="space-y-2">
                     <Label className="text-sm">Your Lucky Number</Label>
                     <Input
-                      placeholder="123456"
+                      placeholder="100"
                       value={customTicketNumber}
-                      onChange={(e) => setCustomTicketNumber(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      onChange={(e) => setCustomTicketNumber(e.target.value.replace(/\D/g, "").slice(0, 3))}
                       className="font-mono text-center text-xl tracking-widest"
-                      maxLength={6}
+                      maxLength={3}
                       data-testid="input-ticket-number-desktop"
                     />
                   </div>

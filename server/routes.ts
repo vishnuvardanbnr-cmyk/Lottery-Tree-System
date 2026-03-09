@@ -208,8 +208,8 @@ export async function registerRoutes(
       if (lottery.type === "random" || !ticketNumber) {
         finalTicketNumber = await storage.generateTicketNumber(lottery.id);
       } else {
-        if (!/^\d{6}$/.test(ticketNumber)) {
-          return res.status(400).json({ message: "Ticket number must be 6 digits" });
+        if (!/^\d{3}$/.test(ticketNumber) || parseInt(ticketNumber) < 100 || parseInt(ticketNumber) > 999) {
+          return res.status(400).json({ message: "Ticket number must be 3 digits (100-999)" });
         }
         const taken = await storage.isTicketNumberTaken(lottery.id, ticketNumber);
         if (taken) return res.status(400).json({ message: "Ticket number already taken" });
