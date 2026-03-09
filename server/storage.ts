@@ -224,30 +224,19 @@ export class DatabaseStorage implements IStorage {
 
   async getReferralTree(userId: string): Promise<any[]> {
     const results = [];
-    const visited = new Set<string>();
 
-    const fetchLevel = async (uid: string, level: number, maxLevel: number) => {
-      if (level > maxLevel || visited.has(uid)) return [];
-      visited.add(uid);
-
+    for (let level = 1; level <= 10; level++) {
       const levelRefs = await db
         .select()
         .from(referrals)
-        .where(and(eq(referrals.userId, uid), eq(referrals.level, level)));
+        .where(and(eq(referrals.userId, userId), eq(referrals.level, level)));
 
-      const items = [];
       for (const ref of levelRefs) {
         const refUser = await this.getUser(ref.referredUserId);
         if (refUser) {
-          items.push({ user: refUser, level, referral: ref });
+          results.push({ user: refUser, level, referral: ref });
         }
       }
-      return items;
-    };
-
-    for (let level = 1; level <= 10; level++) {
-      const levelItems = await fetchLevel(userId, level, 10);
-      results.push(...levelItems);
     }
 
     return results;
