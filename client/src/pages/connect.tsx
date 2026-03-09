@@ -63,10 +63,10 @@ export default function ConnectPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col lg:flex-row">
-      <div className="hidden lg:flex flex-col justify-between w-1/2 bg-gradient-to-br from-primary/90 via-primary to-purple-800 p-12 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-20 left-10 w-64 h-64 rounded-full bg-white blur-3xl" />
-          <div className="absolute bottom-20 right-10 w-80 h-80 rounded-full bg-yellow-300 blur-3xl" />
+      <div className="hidden lg:flex flex-col justify-between w-1/2 bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 p-12 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-15">
+          <div className="absolute top-20 left-10 w-64 h-64 rounded-full bg-violet-500 blur-3xl" />
+          <div className="absolute bottom-20 right-10 w-80 h-80 rounded-full bg-amber-400 blur-3xl" />
         </div>
         <div className="relative flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
@@ -103,10 +103,10 @@ export default function ConnectPage() {
       </div>
 
       <div className="lg:hidden relative overflow-hidden">
-        <div className="bg-gradient-to-br from-primary via-primary/95 to-purple-800 px-6 pt-12 pb-10 relative">
-          <div className="absolute inset-0 opacity-10">
-            <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-white blur-3xl" />
-            <div className="absolute bottom-0 right-0 w-48 h-48 rounded-full bg-yellow-300 blur-3xl" />
+        <div className="bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 px-6 pt-12 pb-10 relative">
+          <div className="absolute inset-0 opacity-15">
+            <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-violet-500 blur-3xl" />
+            <div className="absolute bottom-0 right-0 w-48 h-48 rounded-full bg-amber-400 blur-3xl" />
           </div>
           <div className="relative">
             <div className="flex items-center gap-2.5 mb-6">

@@ -62,9 +62,9 @@ export default function ProfilePage() {
   return (
     <div className="px-4 py-5 md:p-6 space-y-5 max-w-3xl mx-auto">
       <Card className="overflow-hidden">
-        <div className="bg-gradient-to-r from-primary/80 via-primary to-purple-700 h-20 md:h-24 relative">
+        <div className="bg-gradient-to-r from-violet-900 via-purple-800 to-indigo-950 h-20 md:h-24 relative">
           <div className="absolute inset-0 opacity-10">
-            <div className="absolute -top-10 right-10 w-32 h-32 rounded-full bg-white blur-2xl" />
+            <div className="absolute -top-10 right-10 w-32 h-32 rounded-full bg-violet-500 blur-2xl" />
           </div>
         </div>
         <CardContent className="p-4 md:p-6 -mt-8 relative">

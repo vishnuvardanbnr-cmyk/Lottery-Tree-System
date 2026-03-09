@@ -75,9 +75,9 @@ export default function ProfileSetupPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <div className="bg-gradient-to-br from-primary via-primary/95 to-purple-800 px-6 pt-10 pb-8 md:hidden relative overflow-hidden">
+      <div className="bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 px-6 pt-10 pb-8 md:hidden relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
-          <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-white blur-3xl" />
+          <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-violet-500 blur-3xl" />
         </div>
         <div className="relative">
           <div className="flex items-center gap-2.5 mb-5">
@@ -95,7 +95,7 @@ export default function ProfileSetupPage() {
         <div className="w-full max-w-lg">
           <div className="hidden md:block mb-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-purple-700 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-purple-700 flex items-center justify-center">
                 <Zap className="w-6 h-6 text-white" />
               </div>
               <span className="text-2xl font-bold">LottoChain</span>

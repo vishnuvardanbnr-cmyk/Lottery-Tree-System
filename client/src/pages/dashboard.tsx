@@ -143,10 +143,10 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-5 max-w-6xl mx-auto">
-      <div className="bg-gradient-to-br from-primary/90 via-primary to-purple-800 px-4 pt-5 pb-6 md:px-6 md:pt-6 md:pb-8 md:mx-6 md:mt-6 md:rounded-2xl relative overflow-hidden">
+      <div className="bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 px-4 pt-5 pb-6 md:px-6 md:pt-6 md:pb-8 md:mx-6 md:mt-6 md:rounded-2xl relative overflow-hidden glow-purple">
         <div className="absolute inset-0 opacity-10">
-          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 rounded-full bg-yellow-300 blur-3xl" />
+          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-violet-500 blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 rounded-full bg-amber-400 blur-3xl" />
         </div>
         <div className="relative">
           <div className="flex items-center justify-between mb-4">
@@ -203,9 +203,9 @@ export default function DashboardPage() {
           <Skeleton className="h-48 w-full rounded-2xl" />
         ) : latestLottery ? (
           <Card className="overflow-hidden border-0 shadow-lg">
-            <div className="bg-gradient-to-br from-amber-500 via-orange-500 to-red-500 p-5 md:p-6 relative overflow-hidden">
+            <div className="bg-gradient-to-br from-violet-800 via-purple-700 to-fuchsia-800 p-5 md:p-6 relative overflow-hidden">
               <div className="absolute inset-0 opacity-10">
-                <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-white blur-3xl" />
+                <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-violet-400 blur-3xl" />
               </div>
               <div className="relative">
                 <div className="flex items-center gap-2 mb-3">
@@ -267,7 +267,7 @@ export default function DashboardPage() {
                 lotteries.slice(0, 3).map((lottery) => (
                   <Link key={lottery.id} href={`/lottery/${lottery.id}`}>
                     <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/40 hover-elevate cursor-pointer transition-all">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/20 to-violet-500/20 flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600/30 to-purple-600/30 flex items-center justify-center shrink-0">
                         <Trophy className="w-5 h-5 text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">

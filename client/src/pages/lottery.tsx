@@ -34,10 +34,10 @@ export default function LotteryPage() {
     return (
       <Card key={lottery.id} className="hover-elevate overflow-hidden">
         <CardContent className="p-0">
-          <div className="bg-gradient-to-r from-primary/5 to-violet-500/5 px-4 py-3 border-b border-border/50">
+          <div className="bg-gradient-to-r from-violet-900/30 to-purple-900/20 px-4 py-3 border-b border-violet-500/10">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary/20 to-violet-500/20 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600/30 to-purple-600/30 flex items-center justify-center shrink-0">
                   <Trophy className="w-4.5 h-4.5 text-primary" />
                 </div>
                 <div className="min-w-0">

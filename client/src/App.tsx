@@ -33,7 +33,7 @@ function AppContent() {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-purple-700 flex items-center justify-center animate-pulse shadow-lg">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-600 to-purple-700 flex items-center justify-center animate-pulse shadow-lg">
             <Zap className="w-7 h-7 text-white" />
           </div>
           <Skeleton className="h-4 w-32" />
@@ -58,7 +58,7 @@ function AppContent() {
             <header className="flex items-center gap-3 px-4 h-14 border-b border-border bg-background/95 backdrop-blur-sm sticky top-0 z-50">
               <SidebarTrigger data-testid="button-sidebar-toggle" />
               <div className="flex items-center gap-2 md:hidden">
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-purple-700 flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-600 to-purple-700 flex items-center justify-center">
                   <Zap className="w-3.5 h-3.5 text-white" />
                 </div>
                 <span className="font-bold text-sm tracking-tight">LottoChain</span>

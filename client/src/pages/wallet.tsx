@@ -54,10 +54,10 @@ export default function WalletPage() {
 
   return (
     <div className="space-y-5 max-w-4xl mx-auto">
-      <div className="bg-gradient-to-br from-primary/90 via-primary to-purple-800 px-4 pt-5 pb-6 md:px-6 md:pt-6 md:pb-8 md:mx-6 md:mt-6 md:rounded-2xl relative overflow-hidden">
+      <div className="bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 px-4 pt-5 pb-6 md:px-6 md:pt-6 md:pb-8 md:mx-6 md:mt-6 md:rounded-2xl relative overflow-hidden glow-purple">
         <div className="absolute inset-0 opacity-10">
-          <div className="absolute -top-10 right-0 w-40 h-40 rounded-full bg-white blur-3xl" />
-          <div className="absolute bottom-0 -left-10 w-48 h-48 rounded-full bg-yellow-300 blur-3xl" />
+          <div className="absolute -top-10 right-0 w-40 h-40 rounded-full bg-violet-500 blur-3xl" />
+          <div className="absolute bottom-0 -left-10 w-48 h-48 rounded-full bg-amber-400 blur-3xl" />
         </div>
         <div className="relative">
           <div className="flex items-center gap-2 mb-1">
